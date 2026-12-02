@@ -14,7 +14,8 @@
 | `analyze_responses.py` | Ghép mốc kích thích với lần bấm nút, thống kê thời gian phản ứng trên nhóm train để khảo sát thông tin muộn. |
 | `analyze_model_responses.py` | Ghép thời gian phản ứng với mẫu EEG đã giữ và so target recall của năm mô hình trên nhóm validation. |
 | `train_rt_weighted.py` | Thử nghiệm B, huấn luyện đối chứng và tăng trọng số target phản hồi chậm, so macro-F1 và lỗi theo nhóm RT trên validation. |
-| `train_rt_multitask.py` | Thử nghiệm C, thêm nhánh dự đoán nhóm RT cho EEG-Inception, so hai lượt lambda 0 và 0,1 bằng macro-F1 validation. |
+| `train_rt_multitask.py` | Thử nghiệm C hoặc B+C qua `--slow-multiplier`, so hai lượt lambda 0 và 0,1 bằng macro-F1 validation. |
+| `tune_thresholds.py` | Bước A, chọn ngưỡng standard/target bằng macro-F1 validation cho checkpoint gốc, B, C và tùy chọn B+C, lưu cấu hình được chọn. |
 | `cleanup_intermediate.py` | Kiểm tra và dọn các file trung gian đã được thay thế hoặc xác nhận trùng. |
 
 Thứ tự và lệnh chạy được trình bày trong [README chính](../README.md).

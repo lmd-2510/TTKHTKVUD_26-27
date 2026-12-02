@@ -1,4 +1,4 @@
-"""Experiment C: paired EEG-Inception runs with an auxiliary target RT task."""
+"""Experiment C or B+C: paired EEG-Inception runs with an auxiliary target RT task."""
 import argparse
 import csv
 import hashlib
@@ -18,7 +18,7 @@ from analyze_model_responses import join_response_times, reaction_groups
 from download_data import REPO, atomic_output
 from extract_features import load_split
 from train_dl import make_model, save_json
-from train_rt_weighted import evaluate
+from train_rt_weighted import evaluate, rt_weights, weighted_loss
 from visualize import load_selected
 
 
@@ -98,7 +98,7 @@ def auxiliary_metrics(labels, predicted):
 
 
 def train_variant(args, reference, X, y, aux_y, fit, validation, class_weights,
-                  normalization, coefficient, folder, checkpoint_path, protocol):
+                  sample_weights, normalization, coefficient, folder, checkpoint_path, protocol):
     settings = reference["arguments"]
     seed = int(settings["seed"])
     random.seed(seed)
@@ -110,7 +110,8 @@ def train_variant(args, reference, X, y, aux_y, fit, validation, class_weights,
     torch.backends.cudnn.deterministic = True
     batch_size = int(settings["batch_size"])
     fit_batches = DataLoader(
-        TensorDataset(torch.from_numpy(X[fit]), torch.from_numpy(y[fit]), torch.from_numpy(aux_y[fit])),
+        TensorDataset(torch.from_numpy(X[fit]), torch.from_numpy(y[fit]), torch.from_numpy(aux_y[fit]),
+                      torch.from_numpy(sample_weights)),
         batch_size=batch_size, shuffle=True, generator=torch.Generator().manual_seed(seed), num_workers=0)
     val_batches = DataLoader(
         TensorDataset(torch.from_numpy(X[validation]), torch.from_numpy(y[validation]),
@@ -133,11 +134,14 @@ def train_variant(args, reference, X, y, aux_y, fit, validation, class_weights,
     for epoch in range(1, args.epochs + 1):
         model.train()
         main_total, aux_total, combined_total, eligible_total = 0.0, 0.0, 0.0, 0
-        for batch_X, batch_y, batch_aux in fit_batches:
+        for batch_X, batch_y, batch_aux, batch_weights in fit_batches:
             batch_X, batch_y, batch_aux = batch_X.to(args.device), batch_y.to(args.device), batch_aux.to(args.device)
             optimizer.zero_grad(set_to_none=True)
             main_logits, rt_logits = model.forward_tasks(batch_X)
-            main_loss = criterion(main_logits, batch_y)
+            if args.slow_multiplier == 1:
+                main_loss = criterion(main_logits, batch_y)
+            else:
+                main_loss = weighted_loss(main_logits, batch_y, batch_weights.to(args.device), class_weights)
             rt_loss = auxiliary_loss(rt_logits, batch_aux)
             loss = main_loss + coefficient * rt_loss
             if not torch.isfinite(loss):
@@ -167,11 +171,13 @@ def train_variant(args, reference, X, y, aux_y, fit, validation, class_weights,
                 "normalization_mean_uv": normalization[0].tolist(),
                 "normalization_std_uv": normalization[1].tolist(), "epoch": epoch,
                 "validation_macro_f1": score, "rt_lambda": coefficient,
+                "slow_multiplier": args.slow_multiplier,
                 "fit_participants": reference["fit_participants"],
                 "validation_participants": reference["validation_participants"],
                 "test_participants": reference["test_participants"],
                 "split_sha256": protocol["split_sha256"], "experiment": protocol,
-                "arguments": {**settings, "epochs": args.epochs, "patience": 0, "device": args.device},
+                "arguments": {**settings, "epochs": args.epochs, "patience": 0, "device": args.device,
+                              "slow_multiplier": args.slow_multiplier},
             }
             with atomic_output(checkpoint_path) as stream:
                 torch.save(checkpoint, stream)
@@ -195,13 +201,20 @@ def main():
     parser.add_argument("--timing-dir", type=Path, default=REPO / "results/analysis/response_timing")
     parser.add_argument("--metadata", type=Path, default=REPO / "data/raw/ds004621/task-oddball_eeg.json")
     parser.add_argument("--rt-lambdas", nargs="+", type=float, default=[0.0, 0.1])
+    parser.add_argument("--slow-multiplier", type=float, default=1.0,
+                        help="1 for C; values above 1 enable B+C with target RT weight normalization.")
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
-    parser.add_argument("--output-dir", type=Path, default=REPO / "results/analysis/rt_multitask")
-    parser.add_argument("--checkpoint-dir", type=Path, default=REPO / "results/checkpoints/rt_multitask")
+    parser.add_argument("--output-dir", type=Path, help="Default: rt_multitask for C, rt_combined for B+C.")
+    parser.add_argument("--checkpoint-dir", type=Path, help="Default follows the C or B+C experiment.")
     args = parser.parse_args()
     if args.epochs < 1 or any(not np.isfinite(value) or value < 0 for value in args.rt_lambdas):
         parser.error("Epochs must be positive and lambda values finite and nonnegative.")
+    if not np.isfinite(args.slow_multiplier) or args.slow_multiplier < 1:
+        parser.error("Slow multiplier must be finite and at least one.")
+    experiment = "rt_combined" if args.slow_multiplier > 1 else "rt_multitask"
+    args.output_dir = args.output_dir or REPO / "results/analysis" / experiment
+    args.checkpoint_dir = args.checkpoint_dir or REPO / "results/checkpoints" / experiment
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA unavailable in this environment.")
     reference = torch.load(args.reference_checkpoint, map_location="cpu", weights_only=True)
@@ -246,9 +259,10 @@ def main():
     X = ((X - mean) / std).astype(np.float32)
     counts = np.bincount(y[fit], minlength=2)
     class_weights = torch.tensor(int(fit.sum()) / (2 * counts), dtype=torch.float32, device=args.device)
+    sample_weights = rt_weights(y[fit], rt[fit], upper, args.slow_multiplier)
     from importlib.metadata import version
     protocol = {
-        "scope": "Exploratory participant validation experiment C",
+        "scope": f"Exploratory participant validation experiment {experiment}",
         "model": "eeg_inception_rt_multitask", "split_sha256": split_hash,
         "fit_participants": fit_people, "validation_participants": val_people,
         "reference_checkpoint": str(args.reference_checkpoint),
@@ -259,7 +273,10 @@ def main():
         "auxiliary_label_order": ["fast", "middle", "slow"],
         "auxiliary_fit_counts": aux_counts.tolist(),
         "auxiliary_mask": "target with eligible RT only; standard and missing RT have auxiliary label -1",
-        "loss": "class-weighted binary CE + lambda * unweighted RT CE averaged over eligible batch targets",
+        "loss": "class-weighted binary CE with normalized slow-target weights + lambda * unweighted RT CE averaged over eligible batch targets",
+        "slow_multiplier": args.slow_multiplier,
+        "rt_weight_normalization": "mean target RT weight = 1 over all fitting targets, including missing RT",
+        "control": "lambda 0 uses the same slow-target weighting as the auxiliary-task run",
         "class_weights": class_weights.cpu().tolist(), "epochs": args.epochs, "patience": 0,
         "seed": int(reference["arguments"]["seed"]), "decision": "argmax main logits (fixed threshold)",
         "selection": "best pooled binary validation macro-F1 per run",
@@ -278,11 +295,11 @@ def main():
     for coefficient in dict.fromkeys([0.0] + args.rt_lambdas):
         tag = f"lambda_{coefficient:g}"
         probabilities, rt_predicted, training = train_variant(
-            args, reference, X, y, aux_y, fit, validation, class_weights, (mean, std), coefficient,
+            args, reference, X, y, aux_y, fit, validation, class_weights, sample_weights, (mean, std), coefficient,
             output / tag, checkpoints / f"{tag}.pt", protocol)
         predicted = probabilities.argmax(1)
         result = evaluate(y[validation], predicted, subjects[validation], rt[validation], lower, upper)
-        result.update(training, rt_lambda=coefficient,
+        result.update(training, rt_lambda=coefficient, slow_multiplier=args.slow_multiplier,
                       auxiliary_validation=auxiliary_metrics(aux_y[validation], rt_predicted),
                       delta_macro_f1_vs_control=result["macro_f1"] - results.get("lambda_0", result)["macro_f1"])
         results[tag] = result

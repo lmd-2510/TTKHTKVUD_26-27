@@ -176,11 +176,48 @@ OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
 
 Script chạy tuần tự hai lượt EEG-Inception mới từ đầu, cùng seed 42, 30 người fit, 4 người validation và cấu hình optimizer từ checkpoint gốc. Nhánh chính phân loại standard/target. Một lớp Linear nhận đặc trưng chung trước lớp phân loại cuối và dự đoán ba nhóm RT nhanh, trung bình, chậm. Ngưỡng RT lấy từ phân vị 25/75 của target hợp lệ trong 30 người fit. Standard và target thiếu RT chỉ tham gia loss chính. Loss phụ là cross-entropy trung bình trên target có RT hợp lệ trong từng batch, trả về 0 khi batch thiếu target hợp lệ.
 
-Lượt lambda 0 làm đối chứng. Lượt lambda 0,1 dùng `loss chính + 0,1 × loss RT`. Mỗi lượt chạy đủ 100 epoch, chọn checkpoint bằng macro-F1 standard/target trên toàn validation. Trọng số lớp chính theo cấu hình gốc. B và C là hai thí nghiệm độc lập; việc kết hợp sẽ do nhóm quyết định sau khi đối chiếu kết quả.
+Lượt lambda 0 làm đối chứng. Lượt lambda 0,1 dùng `loss chính + 0,1 × loss RT`. Mỗi lượt chạy đủ 100 epoch, chọn checkpoint bằng macro-F1 standard/target trên toàn validation. Trọng số lớp chính theo cấu hình gốc. B và C có kết quả riêng; thí nghiệm kết hợp được trình bày ở bước 12.
 
 Kết quả C nằm tại `results/analysis/rt_multitask/eeg_inception/`. `summary.json` chứa macro-F1, confusion matrix, recall theo RT và kết quả từng người. `predictions.csv` có thêm điểm target và dự đoán nhóm RT. Hai thư mục `lambda_0/`, `lambda_0.1/` lưu `history.json`, `validation.json`, gồm cả loss chính/phụ và chỉ số nhiệm vụ RT. Checkpoint lưu tại `results/checkpoints/rt_multitask/eeg_inception/`. Để đọc checkpoint C, tạo `RTMultiTask(make_model("eeg_inception", 16, 129))` rồi nạp `state_dict`. RT chỉ được dùng làm nhãn phụ khi huấn luyện; dự đoán standard/target nhận đầu vào EEG.
 
 Đây là thí nghiệm validation trên cùng nhóm người đã dùng trước đó. Khi đọc kết quả, so với lượt lambda 0 trước, đồng thời xem chênh lệch giữa đối chứng này và checkpoint gốc. Mức tăng cần được kiểm tra thêm qua các lượt chia theo người và seed trước khi đánh giá test.
+
+### 11. Chọn ngưỡng dự đoán trên validation, bước A
+
+Sau khi B và C đã chạy xong trên server, dùng các checkpoint đã chọn để tìm ngưỡng.
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/tune_thresholds.py
+```
+
+Mặc định script so ba checkpoint độc lập, gồm mô hình gốc, B hệ số 1,25 và C lambda 0,1. Nó xác nhận cùng split, chuẩn hóa và tái lập macro-F1 validation trong từng checkpoint. Mỗi mô hình được chạy suy luận trên bốn người validation, sau đó xét các cách phân loại khác nhau do ngưỡng điểm target tạo ra. Quy tắc là target khi điểm softmax target lớn hơn ngưỡng, ngược lại là standard. Nếu nhiều ngưỡng cùng macro-F1 cao nhất, chọn ngưỡng gần 0,5 nhất rồi ngưỡng nhỏ hơn. Ngưỡng 0,5 cũng nằm trong tập ứng viên. Khi nhiều mô hình cùng điểm cao nhất, ưu tiên thứ tự checkpoint truyền vào.
+
+Kết quả lưu tại `results/analysis/threshold_tuning/`. `summary.json` chứa macro-F1 và confusion matrix trước/sau, recall từng nhóm RT và kết quả từng người. `selected_config.json` ghi checkpoint, hash và ngưỡng của mô hình có macro-F1 validation cao nhất. `threshold_curves.csv` lưu toàn bộ ngưỡng đã xét; `predictions.csv` lưu điểm target và dự đoán từng lượt. Chuẩn hóa khi dự đoán lấy từ checkpoint được chọn.
+
+Để chọn checkpoint khác, truyền `--checkpoints original=results/checkpoints/dl/eeg_inception.pt B=results/checkpoints/rt_weighting/eeg_inception/slow_1.25.pt C=results/checkpoints/rt_multitask/eeg_inception/lambda_0.1.pt`. Bước này chọn ngưỡng cho từng checkpoint cố định, dùng cùng bốn người validation. Điểm sau tối ưu ngưỡng và chọn mô hình có thể tăng do lựa chọn trên validation đã dùng trước đó; cần xác nhận qua các lượt chia theo người và seed trước khi chốt đánh giá test. B và C tiếp tục là các phương án độc lập trong phép so sánh này.
+
+### 12. Thử nghiệm kết hợp B+C rồi chọn ngưỡng A
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/train_rt_multitask.py \
+  --epochs 100 --slow-multiplier 1.25 --rt-lambdas 0 0.1
+```
+
+Script chạy hai lượt 100 epoch với cùng hệ số B là 1,25. Lượt lambda 0 làm đối chứng B trong kiến trúc có nhánh RT. Lượt lambda 0,1 kết hợp B+C, gồm loss chính có trọng số target chậm và loss phụ dự đoán nhóm RT. Các tham số còn lại lấy từ checkpoint gốc, gồm seed 42, AdamW, learning rate 0,001, weight decay 0,01 và batch size 64. Cả hai lượt dùng cùng 30 người fit và 4 người validation. Target thiếu RT vẫn được giữ trong loss chính. Trọng số RT trên toàn bộ target fit có trung bình 1.
+
+Khi hệ số B lớn hơn 1, thư mục mặc định chuyển sang `results/analysis/rt_combined/eeg_inception/` và `results/checkpoints/rt_combined/eeg_inception/`. Kết quả `lambda_0/` và `lambda_0.1/` chứa lịch sử và thống kê từng lượt. Checkpoint kết hợp là `results/checkpoints/rt_combined/eeg_inception/lambda_0.1.pt`. Nhóm kiểm tra lượt đối chứng so với B trước khi diễn giải chênh lệch của B+C.
+
+Sau khi hoàn tất, chọn ngưỡng cho cả bốn phương án.
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/tune_thresholds.py --include-combined \
+  --output-dir results/analysis/threshold_tuning_combined
+```
+
+Đầu ra chứa cùng thống kê bước A cho mô hình gốc, B, C và B+C. `results/analysis/threshold_tuning_combined/selected_config.json` ghi cấu hình thắng trên validation. Đây là kết quả lựa chọn trên validation đã dùng trước đó; nhóm cần kiểm tra độ ổn định qua các lượt chia theo người hoặc seed trước khi đánh giá test.
 
 ## Kết quả của phiên bản đã chạy
 
