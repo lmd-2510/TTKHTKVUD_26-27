@@ -1,0 +1,193 @@
+{
+  "macro_f1": 0.8699625215051712,
+  "confusion_matrix": [
+    [
+      1880,
+      105
+    ],
+    [
+      50,
+      274
+    ]
+  ],
+  "false_positive_standard": 105,
+  "missed_targets": 50,
+  "target_groups": {
+    "fast": {
+      "targets": 51,
+      "correct": 49,
+      "target_recall": 0.9607843137254902
+    },
+    "middle": {
+      "targets": 163,
+      "correct": 137,
+      "target_recall": 0.8404907975460123
+    },
+    "slow": {
+      "targets": 95,
+      "correct": 84,
+      "target_recall": 0.8842105263157894
+    },
+    "no_eligible_response": {
+      "targets": 15,
+      "correct": 4,
+      "target_recall": 0.26666666666666666
+    }
+  },
+  "per_participant": {
+    "sub-10": {
+      "macro_f1": 0.8844802795624556,
+      "confusion_matrix": [
+        [
+          477,
+          19
+        ],
+        [
+          14,
+          67
+        ]
+      ],
+      "target_recall": 0.8271604938271605,
+      "target_groups": {
+        "fast": {
+          "targets": 8,
+          "correct": 7,
+          "target_recall": 0.875
+        },
+        "middle": {
+          "targets": 41,
+          "correct": 39,
+          "target_recall": 0.9512195121951219
+        },
+        "slow": {
+          "targets": 18,
+          "correct": 18,
+          "target_recall": 1.0
+        },
+        "no_eligible_response": {
+          "targets": 14,
+          "correct": 3,
+          "target_recall": 0.21428571428571427
+        }
+      }
+    },
+    "sub-20": {
+      "macro_f1": 0.9180621727439973,
+      "confusion_matrix": [
+        [
+          481,
+          17
+        ],
+        [
+          7,
+          74
+        ]
+      ],
+      "target_recall": 0.9135802469135802,
+      "target_groups": {
+        "fast": {
+          "targets": 0,
+          "correct": 0,
+          "target_recall": null
+        },
+        "middle": {
+          "targets": 35,
+          "correct": 33,
+          "target_recall": 0.9428571428571428
+        },
+        "slow": {
+          "targets": 45,
+          "correct": 40,
+          "target_recall": 0.8888888888888888
+        },
+        "no_eligible_response": {
+          "targets": 1,
+          "correct": 1,
+          "target_recall": 1.0
+        }
+      }
+    },
+    "sub-27": {
+      "macro_f1": 0.8262379421221865,
+      "confusion_matrix": [
+        [
+          435,
+          63
+        ],
+        [
+          0,
+          81
+        ]
+      ],
+      "target_recall": 1.0,
+      "target_groups": {
+        "fast": {
+          "targets": 42,
+          "correct": 42,
+          "target_recall": 1.0
+        },
+        "middle": {
+          "targets": 34,
+          "correct": 34,
+          "target_recall": 1.0
+        },
+        "slow": {
+          "targets": 5,
+          "correct": 5,
+          "target_recall": 1.0
+        },
+        "no_eligible_response": {
+          "targets": 0,
+          "correct": 0,
+          "target_recall": null
+        }
+      }
+    },
+    "sub-28": {
+      "macro_f1": 0.8567568145681671,
+      "confusion_matrix": [
+        [
+          487,
+          6
+        ],
+        [
+          29,
+          52
+        ]
+      ],
+      "target_recall": 0.6419753086419753,
+      "target_groups": {
+        "fast": {
+          "targets": 1,
+          "correct": 0,
+          "target_recall": 0.0
+        },
+        "middle": {
+          "targets": 53,
+          "correct": 31,
+          "target_recall": 0.5849056603773585
+        },
+        "slow": {
+          "targets": 27,
+          "correct": 21,
+          "target_recall": 0.7777777777777778
+        },
+        "no_eligible_response": {
+          "targets": 0,
+          "correct": 0,
+          "target_recall": null
+        }
+      }
+    }
+  },
+  "matrix_rows": "true",
+  "matrix_columns": "predicted",
+  "label_order": [
+    "standard",
+    "target"
+  ],
+  "best_epoch": 41,
+  "elapsed_seconds": 152.2470385020133,
+  "slow_multiplier": 1.25,
+  "delta_macro_f1_vs_control": 0.005194290664516932
+}
