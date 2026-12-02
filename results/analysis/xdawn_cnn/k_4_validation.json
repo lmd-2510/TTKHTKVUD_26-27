@@ -1,0 +1,53 @@
+{
+  "checkpoint": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/xdawn_cnn/k_4.pt",
+  "checkpoint_sha256": "976484c8176a093c0893aa350fc1d68c33e25d08477fc315d5002c9a84c14ab0",
+  "components_per_class": 4,
+  "n_components_total": 8,
+  "epoch": 75,
+  "threshold": 0.6786207556724548,
+  "validation_before_threshold": {
+    "macro_f1": 0.8276747938423373,
+    "confusion_matrix": [
+      [
+        1835,
+        150
+      ],
+      [
+        63,
+        261
+      ]
+    ],
+    "matrix_rows": "true",
+    "matrix_columns": "predicted",
+    "label_order": [
+      "standard",
+      "target"
+    ],
+    "samples": 2309,
+    "standard": 1985,
+    "target": 324
+  },
+  "validation_after_threshold": {
+    "macro_f1": 0.8413590824807092,
+    "confusion_matrix": [
+      [
+        1912,
+        73
+      ],
+      [
+        98,
+        226
+      ]
+    ],
+    "matrix_rows": "true",
+    "matrix_columns": "predicted",
+    "label_order": [
+      "standard",
+      "target"
+    ],
+    "samples": 2309,
+    "standard": 1985,
+    "target": 324
+  },
+  "elapsed_seconds": 51.23359237000113
+}
