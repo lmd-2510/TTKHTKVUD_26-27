@@ -1,0 +1,17 @@
+{
+  "label": "BC",
+  "checkpoint": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/rt_combined/eeg_inception/lambda_0.1.pt",
+  "checkpoint_sha256": "64acf529f54c112121fc00aa435ab469dffac6bed723cd4513cbf98b9635fb2b",
+  "model": "eeg_inception_rt_multitask",
+  "threshold": 0.761999249458313,
+  "decision_rule": "target if target softmax score > threshold; otherwise standard",
+  "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+  "validation_participants": [
+    "sub-10",
+    "sub-20",
+    "sub-27",
+    "sub-28"
+  ],
+  "validation_macro_f1": 0.8987076654550423,
+  "normalization": "use the selected checkpoint's fitting mean and standard deviation"
+}
