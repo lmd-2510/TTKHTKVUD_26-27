@@ -17,7 +17,7 @@
 | `train_rt_multitask.py` | Thử nghiệm C hoặc B+C qua `--slow-multiplier`, so hai lượt lambda 0 và 0,1 bằng macro-F1 validation. |
 | `tune_thresholds.py` | Bước A, chọn ngưỡng standard/target bằng macro-F1 validation cho checkpoint gốc, B, C và tùy chọn B+C, lưu cấu hình được chọn. |
 | `evaluate_selected_test.py` | Đánh giá checkpoint và ngưỡng đã chọn bằng validation trên tám người test, lưu macro-F1, confusion matrix và dự đoán từng lượt. |
-| `train_xdawn.py` | Học xDAWN trên fit, train EEG-Inception và chọn số thành phần/ngưỡng bằng validation; `--stage test` xuất macro-F1 test. |
+| `train_xdawn.py` | Học xDAWN trên fit rồi train EEG-Inception hoặc Compact EEG CNN; `--stage test --test-components k` xuất test macro-F1 riêng cho từng k. |
 | `cleanup_intermediate.py` | Kiểm tra và dọn các file trung gian đã được thay thế hoặc xác nhận trùng. |
 
 Thứ tự và lệnh chạy được trình bày trong [README chính](../README.md).

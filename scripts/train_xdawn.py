@@ -1,4 +1,4 @@
-"""Fit xDAWN + EEG-Inception on fitting people, select on validation, evaluate test."""
+"""Fit xDAWN + a selected CNN, select on validation, evaluate test."""
 import argparse
 import hashlib
 import json
@@ -70,7 +70,7 @@ def train_candidate(args, X, y, val_X, val_y, checkpoint, path, history_path):
     if args.device == "cuda":
         torch.cuda.manual_seed_all(args.seed)
     batches = loader(X, y, args.batch_size, True, args.seed)
-    model = make_model("eeg_inception", X.shape[1], X.shape[2]).to(args.device)
+    model = make_model(args.model, X.shape[1], X.shape[2]).to(args.device)
     model.eval()
     with torch.inference_mode():
         probe = model(torch.zeros(2, X.shape[1], X.shape[2], device=args.device))
@@ -130,7 +130,7 @@ def train(args, split, split_hash):
     args.checkpoint_dir.mkdir(parents=True, exist_ok=True)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     protocol = {
-        "model": "xdawn_eeg_inception", "split_sha256": split_hash,
+        "model": f"xdawn_{args.model}", "backbone_model": args.model, "split_sha256": split_hash,
         "fit_participants": fit_people, "validation_participants": val_people,
         "test_participants": split["test"], "channel_names": names, "times_s": times.tolist(),
         "reference_checkpoint_sha256": hashlib.sha256(args.reference_checkpoint.read_bytes()).hexdigest(),
@@ -184,13 +184,22 @@ def train(args, split, split_hash):
 
 
 def test(args, split, split_hash):
-    selected_path = args.output_dir / "selected_config.json"
-    selected = json.loads(selected_path.read_text("utf-8"))
+    if args.test_components is None:
+        selected = json.loads((args.output_dir / "selected_config.json").read_text("utf-8"))
+    else:
+        protocol = json.loads((args.output_dir / "protocol.json").read_text("utf-8"))
+        candidate = json.loads((args.output_dir / f"k_{args.test_components}_validation.json").read_text("utf-8"))
+        if candidate["components_per_class"] != args.test_components:
+            raise ValueError("Requested component count differs from the saved validation run.")
+        selected = {**candidate, "split_sha256": protocol["split_sha256"],
+                    "decision_rule": protocol["decision_rule"]}
     path = Path(selected["checkpoint"])
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     if (digest != selected["checkpoint_sha256"] or checkpoint["split_sha256"] != split_hash
-            or selected["split_sha256"] != split_hash or checkpoint["model"] != "xdawn_eeg_inception"
+            or selected["split_sha256"] != split_hash
+            or checkpoint["model"] not in ("xdawn_eeg_inception", "xdawn_compact_eeg_cnn")
+            or checkpoint["components_per_class"] != selected["components_per_class"]
             or len(checkpoint["fit_participants"]) != 30 or len(checkpoint["validation_participants"]) != 4
             or len(split["test"]) != 8
             or len(set(checkpoint["fit_participants"] + checkpoint["validation_participants"])) != 34
@@ -211,7 +220,10 @@ def test(args, split, split_hash):
             or not np.isfinite(std).all() or (std <= 0).any()):
         raise ValueError("Invalid saved spatial filter or normalization.")
     X = normalize(project(X, filters), mean, std)
-    model = make_model("eeg_inception", X.shape[1], X.shape[2]).to(args.device)
+    backbone = checkpoint.get("backbone_model", "eeg_inception")
+    if checkpoint["model"] != f"xdawn_{backbone}":
+        raise ValueError("Checkpoint backbone metadata mismatch.")
+    model = make_model(backbone, X.shape[1], X.shape[2]).to(args.device)
     model.load_state_dict(checkpoint["state_dict"])
     probabilities = infer(model, X, args.batch_size, args.device)
     if probabilities.shape != (len(y), 2) or not np.isfinite(probabilities).all():
@@ -224,6 +236,7 @@ def test(args, split, split_hash):
               ([subject, int(actual), float(score), int(pred)] for subject, actual, score, pred in zip(subjects, y, p, predicted)))
     save_json(args.test_output_dir / "summary.json", {
         "status": "complete", "scope": "Test evaluation with validation-selected xDAWN and CNN",
+        "model": checkpoint["model"], "backbone_model": backbone,
         **result, "selected_config": selected, "test_participants": split["test"],
         "fit_participants": checkpoint["fit_participants"],
         "validation_participants": checkpoint["validation_participants"],
@@ -242,17 +255,28 @@ def main():
     parser.add_argument("--splits", type=Path, default=REPO / "configs/splits.json")
     parser.add_argument("--reference-checkpoint", type=Path, default=REPO / "results/checkpoints/dl/eeg_inception.pt")
     parser.add_argument("--components", nargs="+", type=int, default=[2, 4])
+    parser.add_argument("--model", choices=["eeg_inception", "compact_eeg_cnn"], default="eeg_inception")
+    parser.add_argument("--test-components", type=int,
+                        help="Test the saved k using its validation-selected threshold.")
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--learning-rate", type=float, default=.001)
     parser.add_argument("--weight-decay", type=float, default=.01)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
-    parser.add_argument("--output-dir", type=Path, default=REPO / "results/analysis/xdawn")
-    parser.add_argument("--checkpoint-dir", type=Path, default=REPO / "results/checkpoints/xdawn")
-    parser.add_argument("--test-output-dir", type=Path, default=REPO / "results/metrics/xdawn")
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--checkpoint-dir", type=Path)
+    parser.add_argument("--test-output-dir", type=Path)
     args = parser.parse_args()
+    experiment = "xdawn" if args.model == "eeg_inception" else "xdawn_cnn"
+    args.output_dir = args.output_dir or REPO / "results/analysis" / experiment
+    args.checkpoint_dir = args.checkpoint_dir or REPO / "results/checkpoints" / experiment
+    if args.test_output_dir is None:
+        args.test_output_dir = REPO / "results/metrics" / experiment
+        if args.test_components is not None:
+            args.test_output_dir = args.test_output_dir / f"k_{args.test_components}"
     if (min(args.epochs, args.batch_size) < 1 or any(k < 1 or k > 16 for k in args.components)
+            or (args.test_components is not None and not 1 <= args.test_components <= 16)
             or not np.isfinite(args.learning_rate) or args.learning_rate <= 0
             or not np.isfinite(args.weight_decay) or args.weight_decay < 0):
         parser.error("Invalid epoch, batch, component count or optimizer settings.")

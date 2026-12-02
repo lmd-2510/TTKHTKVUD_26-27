@@ -261,6 +261,17 @@ OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
 
 Script in test macro-F1, lưu confusion matrix, kết quả từng người và dự đoán tại `results/metrics/xdawn/`. Điểm kết quả chính đọc từ trường `macro_f1` trong `summary.json`. Khi báo cáo cải thiện, đối chiếu các phương án có cùng quy trình chọn ngưỡng bằng validation.
 
+### 15. xDAWN với Compact EEG CNN, tổng 8 và 16 thành phần
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/train_xdawn.py --model compact_eeg_cnn --stage train --components 4 8 --epochs 100
+python scripts/train_xdawn.py --model compact_eeg_cnn --stage test --test-components 4
+python scripts/train_xdawn.py --model compact_eeg_cnn --stage test --test-components 8
+```
+
+K là số thành phần mỗi lớp, nên hai cấu hình có lần lượt tổng 8 và 16 thành phần từ 16 điện cực EEG. Mỗi lượt train 100 epoch, chọn epoch và ngưỡng bằng validation. Hai lệnh test dùng checkpoint tương ứng và ngưỡng đã chọn. Kết quả test lưu tại `results/metrics/xdawn_cnn/k_4/summary.json` và `results/metrics/xdawn_cnn/k_8/summary.json`. Các bộ lọc và checkpoint CNN nằm tại `results/checkpoints/xdawn_cnn/`, lịch sử và cấu hình nằm tại `results/analysis/xdawn_cnn/`. Báo cáo so sánh dùng macro-F1 trên cùng tám người test.
+
 ## Kết quả của phiên bản đã chạy
 
 | Mô hình | Macro-F1 test |
