@@ -165,7 +165,22 @@ Script đọc EEG đã xử lý theo `configs/splits.json`, lấy đúng 30 ngư
 
 Kết quả lưu tại `results/analysis/rt_weighting/eeg_inception/`. `summary.json` chứa ma trận nhầm lẫn, macro-F1, chênh lệch so đối chứng và recall theo RT cho từng người. `predictions.csv` lưu dự đoán từng lượt. Mỗi thư mục `slow_1/` và `slow_1.25/` chứa `history.json` và `validation.json`. Checkpoint mới lưu tại `results/checkpoints/rt_weighting/eeg_inception/`.
 
-Đây là thí nghiệm thăm dò trên bốn người validation đã dùng trước đó. Cần kiểm tra mức tăng qua các lượt chia theo người và seed trước khi chốt đánh giá test. Bước B chỉ dùng dữ liệu của 34 người train. Hướng C học thêm nhiệm vụ RT sẽ thực hiện sau khi xem kết quả B.
+Đây là thí nghiệm thăm dò trên bốn người validation đã dùng trước đó. Cần kiểm tra mức tăng qua các lượt chia theo người và seed trước khi chốt đánh giá test. Bước B chỉ dùng dữ liệu của 34 người train.
+
+### 10. Thử nghiệm C với nhiệm vụ phụ dự đoán nhóm RT
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/train_rt_multitask.py --epochs 100 --rt-lambdas 0 0.1
+```
+
+Script chạy tuần tự hai lượt EEG-Inception mới từ đầu, cùng seed 42, 30 người fit, 4 người validation và cấu hình optimizer từ checkpoint gốc. Nhánh chính phân loại standard/target. Một lớp Linear nhận đặc trưng chung trước lớp phân loại cuối và dự đoán ba nhóm RT nhanh, trung bình, chậm. Ngưỡng RT lấy từ phân vị 25/75 của target hợp lệ trong 30 người fit. Standard và target thiếu RT chỉ tham gia loss chính. Loss phụ là cross-entropy trung bình trên target có RT hợp lệ trong từng batch, trả về 0 khi batch thiếu target hợp lệ.
+
+Lượt lambda 0 làm đối chứng. Lượt lambda 0,1 dùng `loss chính + 0,1 × loss RT`. Mỗi lượt chạy đủ 100 epoch, chọn checkpoint bằng macro-F1 standard/target trên toàn validation. Trọng số lớp chính theo cấu hình gốc. B và C là hai thí nghiệm độc lập; việc kết hợp sẽ do nhóm quyết định sau khi đối chiếu kết quả.
+
+Kết quả C nằm tại `results/analysis/rt_multitask/eeg_inception/`. `summary.json` chứa macro-F1, confusion matrix, recall theo RT và kết quả từng người. `predictions.csv` có thêm điểm target và dự đoán nhóm RT. Hai thư mục `lambda_0/`, `lambda_0.1/` lưu `history.json`, `validation.json`, gồm cả loss chính/phụ và chỉ số nhiệm vụ RT. Checkpoint lưu tại `results/checkpoints/rt_multitask/eeg_inception/`. Để đọc checkpoint C, tạo `RTMultiTask(make_model("eeg_inception", 16, 129))` rồi nạp `state_dict`. RT chỉ được dùng làm nhãn phụ khi huấn luyện; dự đoán standard/target nhận đầu vào EEG.
+
+Đây là thí nghiệm validation trên cùng nhóm người đã dùng trước đó. Khi đọc kết quả, so với lượt lambda 0 trước, đồng thời xem chênh lệch giữa đối chứng này và checkpoint gốc. Mức tăng cần được kiểm tra thêm qua các lượt chia theo người và seed trước khi đánh giá test.
 
 ## Kết quả của phiên bản đã chạy
 
