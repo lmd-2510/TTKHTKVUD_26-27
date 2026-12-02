@@ -230,6 +230,15 @@ Script đọc `results/analysis/threshold_tuning_combined/selected_config.json`,
 
 Đầu ra nằm tại `results/metrics/selected_test/`, gồm `summary.json`, `predictions.csv` và bản sao `selected_config.json`. Summary có kết quả từng người và cấu hình đã dùng. Đây là lượt đánh giá cấu hình đã chọn từ validation. Việc lựa chọn mô hình trong bước 11–12 dựa trên validation, còn lượt này cung cấp kết quả test để báo cáo.
 
+Để so riêng B và C, chạy từng checkpoint với ngưỡng đã chốt trong `threshold_tuning_combined/summary.json`.
+
+```bash
+python scripts/evaluate_selected_test.py --method B
+python scripts/evaluate_selected_test.py --method C
+```
+
+Báo cáo macro-F1 gộp trên cùng tám người test từ trường `macro_f1` trong `results/metrics/selected_test/B/summary.json` và `results/metrics/selected_test/C/summary.json`. Validation dùng để chọn cấu hình, epoch và ngưỡng trước bước đánh giá này.
+
 ## Kết quả của phiên bản đã chạy
 
 | Mô hình | Macro-F1 test |

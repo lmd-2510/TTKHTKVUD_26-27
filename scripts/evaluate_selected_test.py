@@ -50,10 +50,26 @@ def validate_selection(selected, checkpoint, split, split_hash, checkpoint_hash)
         raise ValueError("Incompatible fit/validation/test participant assignments.")
 
 
+def method_config(summary, method):
+    """Read the checkpoint and threshold already fixed for this validation run."""
+    if summary["status"] != "complete":
+        raise ValueError("Threshold selection must be complete before test evaluation.")
+    run = summary["models"][method]
+    return {
+        "label": method, "checkpoint": run["checkpoint"], "checkpoint_sha256": run["checkpoint_sha256"],
+        "model": run["model"], "threshold": run["best_threshold"],
+        "decision_rule": summary["decision_rule"], "split_sha256": summary["split_sha256"],
+        "validation_participants": summary["validation_participants"],
+        "validation_macro_f1": run["after_threshold"]["macro_f1"],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--selected-config", type=Path,
-                        default=REPO / "results/analysis/threshold_tuning_combined/selected_config.json")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--selected-config", type=Path)
+    source.add_argument("--method", choices=["B", "C"],
+                        help="Test one method with its frozen threshold from threshold_tuning_combined.")
     parser.add_argument("--splits", type=Path, default=REPO / "configs/splits.json")
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
     parser.add_argument("--batch-size", type=int, default=64)
@@ -63,7 +79,14 @@ def main():
         parser.error("Batch size must be positive.")
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA unavailable in this environment.")
-    selected = json.loads(args.selected_config.read_text("utf-8"))
+    tuning_dir = REPO / "results/analysis/threshold_tuning_combined"
+    if args.method:
+        selection_source = tuning_dir / "summary.json"
+        selected = method_config(json.loads(selection_source.read_text("utf-8")), args.method)
+        args.output_dir = args.output_dir / args.method
+    else:
+        selection_source = args.selected_config or tuning_dir / "selected_config.json"
+        selected = json.loads(selection_source.read_text("utf-8"))
     split = load_split(args.splits)
     split_hash = hashlib.sha256(args.splits.read_bytes()).hexdigest()
     checkpoint_path = Path(selected["checkpoint"])
@@ -111,7 +134,8 @@ def main():
               ["subject", "raw_event_sample", "true_label", "target_probability", "predicted_label"],
               ([subject, int(sample), int(actual), float(score), int(pred)]
                for subject, sample, actual, score, pred in zip(subjects, samples, y, scores, predicted)))
-    save_json(output / "selected_config.json", selected)
+    saved_config = output / "selected_config.json"
+    save_json(saved_config, selected)
     save_json(output / "summary.json", {
         "status": "complete", "scope": "Test evaluation of the validation-selected checkpoint and threshold",
         **result, "selected_config": selected, "test_participants": split["test"],
@@ -121,13 +145,14 @@ def main():
         "per_participant": per_person,
         "same_checkpoint_argmax_reference": metrics(y, probabilities.argmax(1)),
         "checkpoint_sha256": checkpoint_hash, "split_sha256": split_hash,
-        "selected_config_sha256": hashlib.sha256(args.selected_config.read_bytes()).hexdigest(),
+        "selected_config_sha256": hashlib.sha256(saved_config.read_bytes()).hexdigest(),
+        "selection_source_sha256": hashlib.sha256(selection_source.read_bytes()).hexdigest(),
         "checkpoint_epoch": checkpoint["epoch"], "device": args.device, "torch_version": str(torch.__version__),
         "normalization": "Fitting statistics loaded from the selected checkpoint",
         "interpretation": "Model and threshold were selected on validation; test is used for evaluation with those fixed settings.",
     })
     print(f"Selected {selected['label']}; threshold={selected['threshold']:.9f}")
-    print(f"TEST macro-F1={result['macro_f1']:.6f}\n{np.array(result['confusion_matrix'])}")
+    print(f"TEST macro-F1={result['macro_f1']:.6f}")
     print(f"Saved {output}")
 
 
