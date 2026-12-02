@@ -1,0 +1,55 @@
+{
+  "checkpoint": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/xdawn/k_4.pt",
+  "checkpoint_sha256": "9875ae10b8611ec38b53b9b8cd718dacbb23ea66c5ad8608b1c552d6eb7964be",
+  "components_per_class": 4,
+  "n_components_total": 8,
+  "epoch": 86,
+  "threshold": 0.8780892491340637,
+  "validation_before_threshold": {
+    "macro_f1": 0.8307185322653174,
+    "confusion_matrix": [
+      [
+        1816,
+        169
+      ],
+      [
+        48,
+        276
+      ]
+    ],
+    "matrix_rows": "true",
+    "matrix_columns": "predicted",
+    "label_order": [
+      "standard",
+      "target"
+    ],
+    "samples": 2309,
+    "standard": 1985,
+    "target": 324
+  },
+  "validation_after_threshold": {
+    "macro_f1": 0.8726798479093665,
+    "confusion_matrix": [
+      [
+        1936,
+        49
+      ],
+      [
+        86,
+        238
+      ]
+    ],
+    "matrix_rows": "true",
+    "matrix_columns": "predicted",
+    "label_order": [
+      "standard",
+      "target"
+    ],
+    "samples": 2309,
+    "standard": 1985,
+    "target": 324
+  },
+  "elapsed_seconds": 175.75509707198944,
+  "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+  "decision_rule": "target if target softmax score > threshold; otherwise standard"
+}
