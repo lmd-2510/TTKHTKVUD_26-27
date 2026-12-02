@@ -239,6 +239,28 @@ python scripts/evaluate_selected_test.py --method C
 
 Báo cáo macro-F1 gộp trên cùng tám người test từ trường `macro_f1` trong `results/metrics/selected_test/B/summary.json` và `results/metrics/selected_test/C/summary.json`. Validation dùng để chọn cấu hình, epoch và ngưỡng trước bước đánh giá này.
 
+### 14. Thử nghiệm xDAWN + EEG-Inception
+
+Chạy trên server trong venv đã cài requirements. Script đọc EEG đã preprocessing qua `configs/splits.json` và dùng danh sách 30 người fit, 4 người validation từ checkpoint EEG-Inception gốc.
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/train_xdawn.py --stage train --components 2 4 --epochs 100
+```
+
+Hai cấu hình dùng 2 và 4 thành phần xDAWN cho mỗi lớp, cho đầu vào CNN lần lượt 4 và 8 chuỗi tín hiệu. MNE xDAWN fit trên 30 người, dùng covariance OAS, tắt overlap correction cho các epoch đã cắt. Mỗi lượt CNN train 100 epoch với AdamW, LR 0,001, weight decay 0,01, batch 64, seed 42. Chuẩn hóa thành phần lấy từ fit. Nhóm chọn checkpoint theo macro-F1 validation tại argmax, sau đó chọn số thành phần và ngưỡng bằng validation. Đây là thí nghiệm xDAWN kết hợp nhiệm vụ phân loại standard/target.
+
+`results/analysis/xdawn/` lưu protocol, lịch sử, điểm validation và `selected_config.json`. `results/checkpoints/xdawn/` lưu ma trận bộ lọc xDAWN, thứ tự lớp, chuẩn hóa và trọng số CNN trong cùng checkpoint. File kế hoạch và nguồn paper ở [xdawn_plan_vi.md](docs/xdawn_plan_vi.md).
+
+Sau khi bước train hoàn tất, chạy test với cấu hình đã chọn.
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/train_xdawn.py --stage test
+```
+
+Script in test macro-F1, lưu confusion matrix, kết quả từng người và dự đoán tại `results/metrics/xdawn/`. Điểm kết quả chính đọc từ trường `macro_f1` trong `summary.json`. Khi báo cáo cải thiện, đối chiếu các phương án có cùng quy trình chọn ngưỡng bằng validation.
+
 ## Kết quả của phiên bản đã chạy
 
 | Mô hình | Macro-F1 test |
