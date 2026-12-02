@@ -1,0 +1,224 @@
+{
+  "macro_f1": 0.8766741332984527,
+  "confusion_matrix": [
+    [
+      1884,
+      101
+    ],
+    [
+      46,
+      278
+    ]
+  ],
+  "false_positive_standard": 101,
+  "missed_targets": 46,
+  "target_groups": {
+    "fast": {
+      "targets": 51,
+      "correct": 48,
+      "target_recall": 0.9411764705882353
+    },
+    "middle": {
+      "targets": 163,
+      "correct": 145,
+      "target_recall": 0.8895705521472392
+    },
+    "slow": {
+      "targets": 95,
+      "correct": 82,
+      "target_recall": 0.8631578947368421
+    },
+    "no_eligible_response": {
+      "targets": 15,
+      "correct": 3,
+      "target_recall": 0.2
+    }
+  },
+  "per_participant": {
+    "sub-10": {
+      "macro_f1": 0.8707437275985663,
+      "confusion_matrix": [
+        [
+          478,
+          18
+        ],
+        [
+          18,
+          63
+        ]
+      ],
+      "target_recall": 0.7777777777777778,
+      "target_groups": {
+        "fast": {
+          "targets": 8,
+          "correct": 6,
+          "target_recall": 0.75
+        },
+        "middle": {
+          "targets": 41,
+          "correct": 39,
+          "target_recall": 0.9512195121951219
+        },
+        "slow": {
+          "targets": 18,
+          "correct": 16,
+          "target_recall": 0.8888888888888888
+        },
+        "no_eligible_response": {
+          "targets": 14,
+          "correct": 2,
+          "target_recall": 0.14285714285714285
+        }
+      }
+    },
+    "sub-20": {
+      "macro_f1": 0.9241605144081924,
+      "confusion_matrix": [
+        [
+          483,
+          15
+        ],
+        [
+          7,
+          74
+        ]
+      ],
+      "target_recall": 0.9135802469135802,
+      "target_groups": {
+        "fast": {
+          "targets": 0,
+          "correct": 0,
+          "target_recall": null
+        },
+        "middle": {
+          "targets": 35,
+          "correct": 33,
+          "target_recall": 0.9428571428571428
+        },
+        "slow": {
+          "targets": 45,
+          "correct": 40,
+          "target_recall": 0.8888888888888888
+        },
+        "no_eligible_response": {
+          "targets": 1,
+          "correct": 1,
+          "target_recall": 1.0
+        }
+      }
+    },
+    "sub-27": {
+      "macro_f1": 0.8284165646986846,
+      "confusion_matrix": [
+        [
+          436,
+          62
+        ],
+        [
+          0,
+          81
+        ]
+      ],
+      "target_recall": 1.0,
+      "target_groups": {
+        "fast": {
+          "targets": 42,
+          "correct": 42,
+          "target_recall": 1.0
+        },
+        "middle": {
+          "targets": 34,
+          "correct": 34,
+          "target_recall": 1.0
+        },
+        "slow": {
+          "targets": 5,
+          "correct": 5,
+          "target_recall": 1.0
+        },
+        "no_eligible_response": {
+          "targets": 0,
+          "correct": 0,
+          "target_recall": null
+        }
+      }
+    },
+    "sub-28": {
+      "macro_f1": 0.894676751819609,
+      "confusion_matrix": [
+        [
+          487,
+          6
+        ],
+        [
+          21,
+          60
+        ]
+      ],
+      "target_recall": 0.7407407407407407,
+      "target_groups": {
+        "fast": {
+          "targets": 1,
+          "correct": 0,
+          "target_recall": 0.0
+        },
+        "middle": {
+          "targets": 53,
+          "correct": 39,
+          "target_recall": 0.7358490566037735
+        },
+        "slow": {
+          "targets": 27,
+          "correct": 21,
+          "target_recall": 0.7777777777777778
+        },
+        "no_eligible_response": {
+          "targets": 0,
+          "correct": 0,
+          "target_recall": null
+        }
+      }
+    }
+  },
+  "matrix_rows": "true",
+  "matrix_columns": "predicted",
+  "label_order": [
+    "standard",
+    "target"
+  ],
+  "best_epoch": 74,
+  "elapsed_seconds": 190.1809580620029,
+  "parameters": 15385,
+  "auxiliary_parameters": 75,
+  "rt_lambda": 0.1,
+  "auxiliary_validation": {
+    "eligible_targets": 309,
+    "accuracy": 0.7281553398058253,
+    "macro_f1": 0.6616728148761576,
+    "confusion_matrix": [
+      [
+        17,
+        34,
+        0
+      ],
+      [
+        5,
+        138,
+        20
+      ],
+      [
+        1,
+        24,
+        70
+      ]
+    ],
+    "label_order": [
+      "fast",
+      "middle",
+      "slow"
+    ],
+    "matrix_rows": "true",
+    "matrix_columns": "predicted"
+  },
+  "delta_macro_f1_vs_control": 0.011905902457798434
+}
