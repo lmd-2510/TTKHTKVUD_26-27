@@ -1,0 +1,16 @@
+% Trả lời ba câu hỏi nghiên cứu dựa trên kết quả.
+% Bản đối chiếu: sections/en/research_questions.tex
+\section{Thảo luận các câu hỏi nghiên cứu}
+\label{sec:research_questions}
+
+\subsection{Câu hỏi 1. Kết quả phân loại từng lượt tốt nhất giữa standard và target là gì?}
+
+Trong các cấu hình triển khai, macro-F1 test cao nhất là \textbf{0,8440}, từ EEG-Inception với 16 kênh và đầu vào từng lượt dài một giây. Ma trận có 3.673 standard nhận đúng, 223 standard bị báo thành target, 138 target bị bỏ sót và 500 target nhận đúng. Kết quả áp dụng cho cách chia theo người cố định và phiên bản tiền xử lý hiện tại, là cấu hình quan sát tốt nhất của dự án.
+
+\subsection{Câu hỏi 2. Học sâu có tốt hơn học máy truyền thống khi phân loại từng lượt không?}
+
+Hai mạng DL đều vượt baseline ML mạnh nhất về macro-F1. Compact CNN đạt 0,7937 và EEG-Inception 0,8440, so với 0,7578 của SVM. Quan sát hỗ trợ DL trong cấu hình và lần chia đã nghiên cứu. Kết luận rộng hơn cần nhiều lần chia theo người, công sức chọn mô hình tương đương và ước lượng bất định. Đầu vào chuỗi thời gian trực tiếp và đặc trưng trung bình 50 ms giữ mức chi tiết thời gian khác nhau, nên so sánh kết hợp cả lựa chọn kiến trúc lẫn biểu diễn.
+
+\subsection{Câu hỏi 3. Có giải thích được đặc trưng do mạng học sâu phát hiện không?}
+
+Phép che theo thời gian cho thấy các mạng sử dụng thông tin trong khoảng 300–600 ms sau kích thích; EEG-Inception còn sử dụng thông tin ở khoảng 600–900 ms. Khoảng 300–600 ms cũng trùng với vùng xuất hiện điện thế dương target rộng tại Pz. Kết quả giúp xác định những khoảng thời gian có ích cho việc phân loại. Do mỗi lần che đồng thời cả 16 kênh, phép thử này chưa xác định được kênh nào đóng góp nhiều nhất. Để biết thông tin đó liên quan đến quá trình nào, có thể tiếp tục phân tích theo kênh và theo thời điểm bấm nút.

@@ -1,0 +1,26 @@
+% Chia tập theo người để tránh trùng người giữa train và test.
+% Bản đối chiếu: sections/vi/participant_split.tex
+\section{Participant-level Train/Test Preparation}
+\label{sec:participant_split}
+
+A fixed shuffle with seed 42 assigned 34 participants to training and 8 to testing. The sets contain no shared participants and together cover all 42 participants. Channel order, time grid and per-participant class counts were validated by the split-generation script and checked against the preprocessing summary.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}}
+\toprule
+\textbf{Set} & \textbf{Participants} & \textbf{Standard trials} & \textbf{Target trials} & \textbf{Total trials} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Set} & \textbf{Participants} & \textbf{Standard trials} & \textbf{Target trials} & \textbf{Total trials} \\
+\midrule\endhead
+\bottomrule\endfoot
+Train & 34 & 16,931 & 2,761 & 19,692 \\
+Test & 8 & 3,896 & 638 & 4,534 \\
+\end{longtable}
+\endgroup
+
+The test participants are sub-02, sub-07, sub-08, sub-09, sub-15, sub-16, sub-18 and sub-41. The base split inventory has an empty validation list. DL training derived a four-participant validation subset inside these 34 training participants, as detailed below. Test results were used for the final evaluation and descriptive occlusion analysis. The processing quality statuses remain attached to the participant reports.
+

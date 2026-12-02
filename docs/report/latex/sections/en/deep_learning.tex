@@ -1,0 +1,58 @@
+% Hai mạng DL, chuẩn hóa, huấn luyện và chọn checkpoint.
+% Bản đối chiếu: sections/vi/deep_learning.tex
+\section{Deep Learning}
+\label{sec:deep_learning}
+
+\subsection{Input representation and architectures}
+
+Both networks received the baseline-corrected EEG directly as a 16-channel by 129-time-point array covering 0–1000 ms at 128 Hz. The networks learned temporal and spatial features from the signal. The DL input retained the temporal samples used to form the 50 ms averages for classical ML.
+
+The project Compact EEG CNN contained 1,162 trainable parameters. An initial temporal convolution used eight filters of length 33 samples. A grouped convolution across the 16 channels produced 16 spatial features. Batch normalization, ELU activation, average pooling and dropout were followed by a depthwise temporal convolution of length 17, pointwise mixing, a second pooling block, global average pooling and a two-class linear classifier. Dropout probability was 0.5. This is the compact architecture implemented in the project.
+
+The second network used Braindecode's EEGInceptionERP with 16 input channels, two outputs, 129 time points and a 128 Hz sampling frequency. Its multi-scale temporal branches provide filters at different durations with spatial processing. The instantiated network contained 15,310 trainable parameters. Its ERP-oriented design provided a second compact approach to single-trial classification. \citep{inception}
+
+\subsection{Fitting, validation and checkpoint selection}
+
+Within the original 34 training participants, a fixed seed of 42 selected sub-10, sub-20, sub-27 and sub-28 for validation. The remaining 30 participants supplied 17,383 fitting trials; validation contained 2,309 trials. Both networks used the same assignments. The eight test participants and their 4,534 trials matched the ML evaluation set.
+
+Per-channel mean and standard deviation were computed across trials and time using fitting participants only. These values standardized fitting, validation and test EEG. Class-weighted cross-entropy used inverse-frequency weights of approximately 0.582 for standard and 3.566 for target, calculated from the fitting labels. This increased the contribution of the less frequent target class to the fitting objective.
+
+The optimizer was AdamW with learning rate 0.001 and weight decay 0.01. Batch size was 64. Both networks completed 100 epochs on CUDA, with early stopping disabled. After each epoch, macro-F1 was computed on validation participants. The checkpoint with the highest validation macro-F1 was selected for test evaluation. Saved checkpoints include normalization values, channel order and participant assignments.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-12\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}}
+\toprule
+\textbf{Network} & \textbf{Parameters} & \textbf{Completed epochs} & \textbf{Selected epoch} & \textbf{Best validation macro-F1} & \textbf{Test macro-F1} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Network} & \textbf{Parameters} & \textbf{Completed epochs} & \textbf{Selected epoch} & \textbf{Best validation macro-F1} & \textbf{Test macro-F1} \\
+\midrule\endhead
+\bottomrule\endfoot
+Compact EEG CNN & 1,162 & 100 & 83 & 0.8317 & 0.7937 \\
+EEG-Inception & 15,310 & 100 & 80 & 0.8648 & 0.8440 \\
+\end{longtable}
+\endgroup
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/learning_compact_eeg_cnn.png}
+\captionof{figure}{Compact CNN weighted training loss and validation macro-F1. The vertical line marks the selected checkpoint at epoch 83.}
+\label{fig:learning_compact_eeg_cnn}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/learning_eeg_inception.png}
+\captionof{figure}{EEG-Inception weighted training loss and validation macro-F1. Validation performance improved rapidly early in training and subsequently fluctuated. The best checkpoint occurred at epoch 80. Final-epoch validation macro-F1 was 0.8365, below the best value of 0.8648. The curves support selecting a checkpoint using validation performance. The available logs contain training loss and validation macro-F1; they do not contain validation loss or training macro-F1 for a like-for-like generalization-gap analysis.}
+\label{fig:learning_eeg_inception}
+\end{minipage}\par\medskip
+
+\subsection{Evaluation definitions}
+
+Macro-F1 was the primary evaluation metric. Precision and recall were computed separately for each class, combined into the class F1 value, and averaged equally across standard and target. Confusion matrices report the underlying prediction counts. Balanced accuracy is additionally reported as the mean of standard recall and target recall. Both metrics give equal class-level weighting, but macro-F1 also depends on precision.
+
+For each class, F1 = 2TP / (2TP + FP + FN). For the binary task, balanced accuracy = (recall\_standard + recall\_target) / 2. These metrics were computed from trial-level predictions pooled across the held-out participants. The pooled scores are not averages of separate participant scores.
+

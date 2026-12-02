@@ -1,0 +1,26 @@
+% Chia tập theo người để tránh trùng người giữa train và test.
+% Bản đối chiếu: sections/en/participant_split.tex
+\section{Chuẩn bị tập huấn luyện và kiểm tra theo người}
+\label{sec:participant_split}
+
+Xáo trộn cố định với seed 42 chia 34 người huấn luyện và 8 người kiểm tra. Hai tập không trùng người và bao phủ đủ 42 người. Script chia dữ liệu kiểm tra thứ tự kênh, lưới thời gian và số lượt theo lớp từng người; kết quả được đối chiếu với summary tiền xử lý.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}}
+\toprule
+\textbf{Tập} & \textbf{Số người} & \textbf{Standard} & \textbf{Target} & \textbf{Tổng lượt} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Tập} & \textbf{Số người} & \textbf{Standard} & \textbf{Target} & \textbf{Tổng lượt} \\
+\midrule\endhead
+\bottomrule\endfoot
+Huấn luyện & 34 & 16.931 & 2.761 & 19.692 \\
+Kiểm tra & 8 & 3.896 & 638 & 4.534 \\
+\end{longtable}
+\endgroup
+
+Tập kiểm tra gồm sub-02, sub-07, sub-08, sub-09, sub-15, sub-16, sub-18 và sub-41. Danh sách chia gốc để trống validation. Khi huấn luyện DL, nhóm lấy bốn người validation bên trong 34 người huấn luyện, như mô tả ở phần sau. Tập kiểm tra dùng cho đánh giá cuối và mô tả độ nhạy khi che tín hiệu. Trạng thái chất lượng xử lý vẫn được lưu trong báo cáo từng người.
+

@@ -1,0 +1,70 @@
+% ERP, phân bố đặc trưng và phép che thời gian.
+% Bản đối chiếu: sections/en/visualization.tex
+\section{Trực quan hóa và giải thích mô hình}
+\label{sec:visualization}
+
+\subsection{ERP tại Pz}
+
+Với mỗi người trong 34 người huấn luyện, nhóm tính trung bình riêng từng lớp tại Pz, sau đó lấy trung bình các người với trọng số ngang nhau. Vùng tô biểu diễn một độ lệch chuẩn giữa người. Epoch đầu vào bắt đầu ở 0 ms nên đồ thị cũng bắt đầu tại đó.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/erp_pz.png}
+\captionof{figure}{ERP tại Pz của standard và target sau tiền xử lý. Vùng tô mô tả mức biến thiên giữa người.}
+\label{fig:erp_pz}
+\end{minipage}\par\medskip
+
+Target có đáp ứng dương rộng, đạt cực đại trong khoảng 300–600 ms ở xấp xỉ 445 ms với 5,84 µV. Trung bình hai lớp tách nhau trên phần lớn khoảng giữa và muộn sau kích thích. Thời điểm và điện thế dương vùng đỉnh phù hợp đáp ứng P3 Oddball được tác giả dataset thảo luận. Đồ thị có tính mô tả; nhóm chưa kiểm định thống kê chênh lệch dạng sóng. \citep{dataset_paper}
+
+\subsection{Phân bố đặc trưng ML}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/feature_distributions_pz.png}
+\captionof{figure}{Phân bố đặc trưng trung bình tại Pz trên các lượt huấn luyện ở ba khoảng định trước 300–350, 400–450 và 500–550 ms. Histogram chuẩn hóa riêng từng lớp để số mẫu khác nhau không quyết định độ cao biểu diễn.}
+\label{fig:feature_distributions_pz}
+\end{minipage}\par\medskip
+
+Các phân bố minh họa biểu diễn đầu vào của LDA/SVM. Mỗi giá trị tóm tắt một kênh trong cửa sổ 50 ms. Vùng chồng lấp cho thấy riêng một đặc trưng có thể chưa phân biệt rõ nhiều lượt. Mô hình kết hợp thông tin của 16 kênh và 20 cửa sổ. Các hình là ví dụ đặc trưng, chưa đo mức quan trọng của chúng trong mô hình.
+
+\subsection{Che theo thời gian trên checkpoint DL}
+
+Các checkpoint được đánh giá mà không fit thêm. Trước hết dự đoán nguyên bản được đối chiếu với ma trận nhầm lẫn đã lưu. Sau đó che lần lượt mười khoảng 100 ms liên tiếp, mỗi lần trên cả 16 kênh. Giá trị che bằng 0 sau chuẩn hóa, tương đương trung bình kênh ước lượng trên nhóm fit. Khoảng cuối chứa điểm 1.000 ms.
+
+Mức ảnh hưởng bằng macro-F1 test chưa che trừ macro-F1 sau che. Giá trị dương nghĩa là hiệu quả giảm khi che. Đây là phép thử độ nhạy với can thiệp đầu vào, dùng ý tưởng thay đoạn tín hiệu bằng giá trị tham chiếu trong phương pháp occlusion. Bản triển khai của dự án đánh giá thay đổi hiệu quả tổng hợp theo khoảng. \citep{occlusion}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/occlusion_compact_eeg_cnn.png}
+\captionof{figure}{Thay đổi macro-F1 Compact CNN khi che từng khoảng 100 ms.}
+\label{fig:occlusion_compact_eeg_cnn}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/occlusion_eeg_inception.png}
+\captionof{figure}{Thay đổi macro-F1 EEG-Inception theo cùng quy trình che.}
+\label{fig:occlusion_eeg_inception}
+\end{minipage}\par\medskip
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}}
+\toprule
+\textbf{Mạng} & \textbf{Khoảng che ảnh hưởng mạnh nhất} & \textbf{Macro-F1 chưa che} & \textbf{Macro-F1 sau che} & \textbf{Mức giảm} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mạng} & \textbf{Khoảng che ảnh hưởng mạnh nhất} & \textbf{Macro-F1 chưa che} & \textbf{Macro-F1 sau che} & \textbf{Mức giảm} \\
+\midrule\endhead
+\bottomrule\endfoot
+Compact EEG CNN & 500–600 ms & 0,7937 & 0,7721 & 0,0216 \\
+EEG-Inception & 700–800 ms & 0,8440 & 0,8117 & 0,0323 \\
+\end{longtable}
+\endgroup
+
+Compact CNN còn nhạy ở 400–500 ms, giảm 0,0192, và 300–400 ms, giảm 0,0173. EEG-Inception nhạy với 600–700 ms (0,0299), 300–400 ms (0,0278), 800–900 ms (0,0219), 400–500 ms (0,0204). Khoảng 200 ms đầu tạo thay đổi tương đối nhỏ ở cả hai mạng. Che 0–100 ms làm Compact CNN tăng nhẹ 0,0014 macro-F1; thay đổi hiệu quả có thể mang dấu âm.
+
+Hai mạng nhạy trong khoảng ERP, còn EEG-Inception sử dụng cả thông tin muộn. Việc che 700–800 ms gây giảm mạnh nhất ở EEG-Inception cho thấy quyết định chưa thể quy hoàn toàn cho đỉnh P300. Thông tin muộn có thể liên quan xử lý kéo dài hoặc phản ứng trong tác vụ; các khả năng này chưa được tách bằng thí nghiệm. Kết quả mô tả độ nhạy với cách che đã chọn, chưa xác định nguồn thần kinh mang quan hệ nhân quả.
+

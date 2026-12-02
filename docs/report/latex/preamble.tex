@@ -1,0 +1,31 @@
+% Thiết lập dùng chung: khổ giấy, font, bảng, hình và trích dẫn.
+% Biên dịch bằng XeLaTeX hoặc Tectonic để giữ dấu tiếng Việt.
+\usepackage[margin=25mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase]
+\usepackage{graphicx,booktabs,longtable,array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\definecolor{reportblue}{HTML}{163B53}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=reportblue,citecolor=reportblue,urlcolor=reportblue,
+ pdftitle={Single-Trial EEG Classification in the Oddball Task},
+ pdfauthor={Le Minh Duc; Nguyen Duc Trung; Pham Sy Toan; Do Hoang Minh; Dao Van Viet}}
+\usepackage{xurl}
+\urlstyle{same}
+\newlength{\tablewidth}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\captionsetup{font=small,labelfont=bf,hypcap=false}
+\setlist{nosep,leftmargin=*}
+\setcounter{tocdepth}{2}
+\setlength{\LTpre}{0.6em}
+\setlength{\LTpost}{0.6em}

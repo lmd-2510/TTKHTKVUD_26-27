@@ -1,0 +1,35 @@
+% Đặc trưng trung bình 50 ms và các mô hình ML.
+% Bản đối chiếu: sections/en/classical_ml.tex
+\section{Học máy truyền thống}
+\label{sec:classical_ml}
+
+\subsection{Trích đặc trưng và các mô hình ban đầu}
+
+Trên mỗi kênh trong 16 kênh, tín hiệu đã chỉnh nền từ 0–1.000 ms được lấy trung bình theo 20 cửa sổ 50 ms liên tiếp, tạo 320 đặc trưng cho mỗi lượt. Thứ tự làm phẳng là theo kênh trước. Cửa sổ cuối chứa điểm 1.000 ms. Mốc thời gian xác định mẫu thuộc cửa sổ nào, vì 50 ms không ứng với số mẫu nguyên ở 128 Hz. Biên độ được đổi sang microvolt.
+
+Nhóm đánh giá baseline luôn đoán lớp đa số, LDA với shrinkage tự động và prior hai lớp bằng nhau, SVM RBF với C=1, gamma=scale và trọng số lớp cân bằng. Bộ chuẩn hóa của LDA/SVM chỉ được fit trên người huấn luyện. Tham số ban đầu được cố định trước đánh giá test. Cả ba dùng 19.692 lượt của 34 người huấn luyện và cùng 4.534 lượt của tám người kiểm tra.
+
+\subsection{Kết quả ML trên tập kiểm tra}
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-12\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}}
+\toprule
+\textbf{Mô hình} & \textbf{Macro-F1} & \textbf{Standard đúng} & \textbf{Standard đoán target} & \textbf{Target đoán standard} & \textbf{Target đúng} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mô hình} & \textbf{Macro-F1} & \textbf{Standard đúng} & \textbf{Standard đoán target} & \textbf{Target đoán standard} & \textbf{Target đúng} \\
+\midrule\endhead
+\bottomrule\endfoot
+Baseline lớp đa số & 0,4622 & 3.896 & 0 & 638 & 0 \\
+Shrinkage LDA & 0,7103 & 3.258 & 638 & 176 & 462 \\
+SVM RBF & 0,7578 & 3.690 & 206 & 294 & 344 \\
+\end{longtable}
+\endgroup
+
+Ma trận nhầm lẫn có hàng là nhãn thật, cột là dự đoán, theo thứ tự standard rồi target. SVM có macro-F1 cao nhất trong các cấu hình ML ban đầu. LDA nhận đúng 462/638 target, tương đương 72,4\%; SVM nhận đúng 344, tương đương 53,9\%. SVM báo nhầm target ít hơn, 206 so với 638 của LDA. Hai mô hình có sự đánh đổi khác nhau giữa các kiểu lỗi. Baseline bỏ sót toàn bộ target, cho thấy cần thước đo chú ý đến cả hai lớp.
+
+So sánh này áp dụng cho cấu hình và lần chia người hiện tại. Nếu tiếp tục chọn siêu tham số, cần dùng validation theo người trong tập huấn luyện. Thời gian trong JSON bao gồm fit và dự đoán, phụ thuộc môi trường chạy.
+

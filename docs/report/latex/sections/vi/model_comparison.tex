@@ -1,0 +1,78 @@
+% So sánh kết quả trên cùng tập test.
+% Bản đối chiếu: sections/en/model_comparison.tex
+\section{So sánh học máy và học sâu}
+\label{sec:model_comparison}
+
+Năm mô hình được đánh giá trên cùng 3.896 standard và 638 target của tám người test. Macro-F1 cho trọng số ngang nhau với F1 của hai lớp, thể hiện rõ việc baseline không nhận được target nào.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-12\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}}
+\toprule
+\textbf{Mô hình} & \textbf{Macro-F1 test} & \textbf{Standard đúng} & \textbf{Standard đoán target} & \textbf{Target đoán standard} & \textbf{Target đúng} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mô hình} & \textbf{Macro-F1 test} & \textbf{Standard đúng} & \textbf{Standard đoán target} & \textbf{Target đoán standard} & \textbf{Target đúng} \\
+\midrule\endhead
+\bottomrule\endfoot
+Baseline lớp đa số & 0,4622 & 3.896 & 0 & 638 & 0 \\
+Shrinkage LDA & 0,7103 & 3.258 & 638 & 176 & 462 \\
+SVM RBF & 0,7578 & 3.690 & 206 & 294 & 344 \\
+Compact EEG CNN & 0,7937 & 3.620 & 276 & 199 & 439 \\
+EEG-Inception & \textbf{0,8440} & 3.673 & 223 & 138 & 500 \\
+\end{longtable}
+\endgroup
+
+Hàng của ma trận là nhãn thật và cột là dự đoán, cùng theo thứ tự standard, target.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/model_comparison.png}
+\captionof{figure}{Macro-F1 của năm cấu hình trên cùng nhóm người test.}
+\label{fig:model_comparison}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/confusion_rbf_svm.png}
+\captionof{figure}{Ma trận nhầm lẫn của cấu hình ML ban đầu có điểm cao nhất.}
+\label{fig:confusion_rbf_svm}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/confusion_eeg_inception.png}
+\captionof{figure}{Ma trận nhầm lẫn của cấu hình DL có điểm cao nhất.}
+\label{fig:confusion_eeg_inception}
+\end{minipage}\par\medskip
+
+EEG-Inception cao hơn SVM 0,0861 macro-F1 và cao hơn Compact CNN 0,0503. Mạng nhận đúng 500/638 target, tương đương 78,4\%; Compact CNN đạt 439/638 (68,8\%), LDA 462/638 (72,4\%), SVM 344/638 (53,9\%). So với SVM, EEG-Inception nhận thêm 156 target và thêm 17 lần báo nhầm target. So với LDA, mạng nhận thêm 38 target và giảm 415 lần báo nhầm target.
+
+Balanced accuracy từ cùng ma trận cung cấp góc nhìn bổ sung.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-6\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.4800\tablewidth}>{\raggedright\arraybackslash}p{0.2600\tablewidth}>{\raggedright\arraybackslash}p{0.2600\tablewidth}}
+\toprule
+\textbf{Mô hình} & \textbf{Macro-F1} & \textbf{Balanced accuracy} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mô hình} & \textbf{Macro-F1} & \textbf{Balanced accuracy} \\
+\midrule\endhead
+\bottomrule\endfoot
+Baseline lớp đa số & 0,4622 & 0,5000 \\
+Shrinkage LDA & 0,7103 & 0,7802 \\
+SVM RBF & 0,7578 & 0,7432 \\
+Compact EEG CNN & 0,7937 & 0,8086 \\
+EEG-Inception & 0,8440 & 0,8632 \\
+\end{longtable}
+\endgroup
+
+EEG-Inception đứng đầu ở cả hai thước đo. LDA có balanced accuracy cao hơn SVM do nhận nhiều target hơn, còn SVM có macro-F1 cao hơn nhờ sự đánh đổi precision–recall khác.
+
+Cùng tập test cho phép so các hệ thống đã fit. Tuy nhiên quy trình fit khác nhau. ML dùng đủ 34 người huấn luyện, DL dùng 30 người fit và bốn người validation. DL chọn epoch từ 100 lần đánh giá validation; ML dùng siêu tham số ban đầu cố định. Cần cân nhắc các khác biệt này khi diễn giải thứ hạng.
+

@@ -1,0 +1,7 @@
+% Tóm tắt mục tiêu, cách làm và kết quả chính.
+% Bản đối chiếu: sections/en/abstract.tex
+\section{Tóm tắt}
+\label{sec:abstract}
+
+Dự án nghiên cứu phân loại từng lượt EEG ứng với kích thích thường gặp (standard) và kích thích mục tiêu hiếm gặp (target) trên dữ liệu Oddball Nencki–Symfonia của 42 người. Tiền xử lý gồm tham chiếu trung bình, lọc 0,5–30 Hz, đánh giá ICA riêng từng người, chọn 16 kênh, lấy mẫu lại ở 128 Hz, chỉnh nền trước kích thích và loại lượt theo biên độ. Phiên bản xử lý được chọn giữ lại 24.226 lượt. Dữ liệu được chia theo người thành 34 người huấn luyện và 8 người kiểm tra. Các mô hình học máy truyền thống dùng 320 đặc trưng trung bình trên các cửa sổ 50 ms; hai mạng học sâu nhận trực tiếp mảng EEG 16 × 129. EEG-Inception đạt macro-F1 cao nhất trên tập kiểm tra là 0,8440 và balanced accuracy là 0,8632; SVM RBF cấu hình ban đầu đạt macro-F1 0,7578. Thử che tín hiệu cho thấy mô hình nhạy với cả khoảng giữa và khoảng muộn sau kích thích. Kết quả áp dụng cho các cấu hình và cách chia người đã thử. Sự khác nhau trong quy trình huấn luyện, quy tắc xử lý nhiễu dựa trên kinh nghiệm và việc chưa đánh giá qua nhiều lần chia dữ liệu giới hạn phạm vi kết luận.
+

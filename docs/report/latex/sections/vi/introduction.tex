@@ -1,0 +1,19 @@
+% Giới thiệu bài toán và ba câu hỏi của đề bài.
+% Bản đối chiếu: sections/en/introduction.tex
+\section{Giới thiệu và mục tiêu}
+\label{sec:introduction}
+
+Tác vụ Oddball trình bày các kích thích standard thường gặp xen với các kích thích hiếm, trong đó target yêu cầu người tham gia phản ứng. EEG ghi hoạt động điện đo tại các điện cực trên da đầu theo thời gian. Lấy trung bình nhiều lượt EEG được căn theo thời điểm kích thích có thể làm rõ điện thế liên quan sự kiện (ERP), gồm đáp ứng dương rộng liên quan đến target được mô tả trong công bố bộ dữ liệu. Phân loại từng lượt đặt câu hỏi liệu một đoạn EEG căn theo một kích thích có đủ thông tin nhận diện kích thích vừa xuất hiện hay không. \citep{dataset_paper}
+
+Dự án so sánh đặc trưng trung bình theo thời gian với đặc trưng do mạng nơ-ron nhỏ gọn học từ tín hiệu. Đồng thời, dự án khảo sát khoảng thời gian sau kích thích nào ảnh hưởng đến dự đoán. Đầu vào mô hình được tạo từ các lượt standard và target của Oddball; distractor được bỏ qua khi tạo nhãn hai lớp.
+
+Ba câu hỏi nghiên cứu lấy từ đề bài gồm các nội dung sau.
+
+\begin{enumerate}
+\item Kết quả phân loại từng lượt tốt nhất giữa kích thích thường gặp và target là bao nhiêu?
+\item Trong thiết lập được thử, học sâu có tốt hơn học máy truyền thống khi phân loại từng lượt không?
+\item Có thể giải thích các đặc trưng mà mô hình học sâu phát hiện không?
+\end{enumerate}
+
+Quy trình gồm thu thập dữ liệu, tiền xử lý tín hiệu, chia theo người, trích đặc trưng ML, huấn luyện ML/DL, đánh giá trên tập kiểm tra và trực quan hóa. Các mục tiếp theo trình bày lý do xử lý và kết quả quan sát được.
+

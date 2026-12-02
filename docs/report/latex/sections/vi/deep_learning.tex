@@ -1,0 +1,58 @@
+% Hai mạng DL, chuẩn hóa, huấn luyện và chọn checkpoint.
+% Bản đối chiếu: sections/en/deep_learning.tex
+\section{Học sâu}
+\label{sec:deep_learning}
+
+\subsection{Biểu diễn đầu vào và kiến trúc}
+
+Hai mạng nhận trực tiếp EEG đã chỉnh nền dưới dạng 16 kênh × 129 điểm, bao phủ 0–1.000 ms ở 128 Hz. Mạng học đặc trưng không gian và thời gian từ tín hiệu. Đầu vào DL giữ các mẫu thời gian đã được dùng để tạo đặc trưng trung bình 50 ms cho ML.
+
+Compact EEG CNN của dự án có 1.162 tham số huấn luyện. Lớp tích chập thời gian đầu dùng tám bộ lọc dài 33 mẫu. Tích chập nhóm qua 16 kênh tạo 16 đặc trưng không gian. Sau batch normalization, ELU, average pooling và dropout là tích chập thời gian depthwise dài 17, trộn pointwise, khối pooling thứ hai, global average pooling và lớp tuyến tính hai đầu ra. Xác suất dropout là 0,5. Đây là kiến trúc nhỏ gọn được triển khai riêng trong dự án.
+
+Mạng thứ hai dùng EEGInceptionERP của Braindecode với 16 kênh vào, hai đầu ra, 129 điểm và tần số 128 Hz. Các nhánh thời gian đa tỉ lệ kết hợp xử lý không gian cho phép học bộ lọc ở nhiều độ dài. Mạng được khởi tạo có 15.310 tham số. Thiết kế hướng đến ERP cung cấp một phương án nhỏ gọn khác cho phân loại từng lượt. \citep{inception}
+
+\subsection{Huấn luyện, validation và chọn checkpoint}
+
+Trong 34 người huấn luyện ban đầu, seed 42 chọn sub-10, sub-20, sub-27 và sub-28 làm validation. Ba mươi người còn lại cung cấp 17.383 lượt để fit; validation có 2.309 lượt. Hai mạng dùng cùng danh sách. Tám người test và 4.534 lượt tương ứng giống với phần ML.
+
+Trung bình và độ lệch chuẩn từng kênh được tính trên các lượt và thời gian của nhóm fit. Các giá trị này chuẩn hóa EEG của fit, validation và test. Hàm cross-entropy có trọng số nghịch đảo tần suất lớp, xấp xỉ 0,582 cho standard và 3,566 cho target, tính từ nhãn fit. Nhờ đó target ít gặp có đóng góp lớn hơn trong mục tiêu học.
+
+Bộ tối ưu AdamW có learning rate 0,001 và weight decay 0,01; batch size 64. Hai mạng chạy đủ 100 epoch trên CUDA, tắt dừng sớm. Sau mỗi epoch, tính macro-F1 trên người validation. Checkpoint có macro-F1 validation cao nhất được chọn để đánh giá test. Checkpoint lưu cả chuẩn hóa, thứ tự kênh và phân công người.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-12\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}}
+\toprule
+\textbf{Mạng} & \textbf{Tham số} & \textbf{Epoch đã chạy} & \textbf{Epoch được chọn} & \textbf{Macro-F1 validation tốt nhất} & \textbf{Macro-F1 test} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mạng} & \textbf{Tham số} & \textbf{Epoch đã chạy} & \textbf{Epoch được chọn} & \textbf{Macro-F1 validation tốt nhất} & \textbf{Macro-F1 test} \\
+\midrule\endhead
+\bottomrule\endfoot
+Compact EEG CNN & 1.162 & 100 & 83 & 0,8317 & 0,7937 \\
+EEG-Inception & 15.310 & 100 & 80 & 0,8648 & 0,8440 \\
+\end{longtable}
+\endgroup
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/learning_compact_eeg_cnn.png}
+\captionof{figure}{Loss huấn luyện có trọng số và macro-F1 validation của Compact CNN. Đường dọc đánh dấu checkpoint được chọn ở epoch 83.}
+\label{fig:learning_compact_eeg_cnn}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/learning_eeg_inception.png}
+\captionof{figure}{Loss huấn luyện và macro-F1 validation của EEG-Inception. Hiệu quả validation tăng nhanh lúc đầu rồi dao động. Checkpoint tốt nhất ở epoch 80. Macro-F1 validation cuối epoch 100 là 0,8365, thấp hơn mức tốt nhất 0,8648. Đường học hỗ trợ việc chọn checkpoint bằng validation. Nhật ký hiện có loss train và macro-F1 validation, chưa có loss validation hoặc macro-F1 train để so trực tiếp khoảng cách tổng quát hóa trên cùng thước đo.}
+\label{fig:learning_eeg_inception}
+\end{minipage}\par\medskip
+
+\subsection{Định nghĩa thước đo đánh giá}
+
+Macro-F1 là chỉ số chính. Precision và recall được tính riêng cho mỗi lớp, kết hợp thành F1 từng lớp rồi lấy trung bình đều giữa standard và target. Ma trận nhầm lẫn trình bày số lượng dự đoán. Balanced accuracy bổ sung bằng trung bình recall standard và recall target. Hai thước đo cho trọng số ngang nhau ở cấp lớp; macro-F1 còn phụ thuộc precision.
+
+Với mỗi lớp, F1 = 2TP / (2TP + FP + FN). Với hai lớp, balanced accuracy = (recall\_standard + recall\_target) / 2. Chỉ số được tính trên dự đoán từng lượt gộp từ các người test. Đây là điểm gộp các lượt, khác với trung bình điểm tính riêng từng người.
+

@@ -1,0 +1,14 @@
+% Các thí nghiệm đề xuất cho giai đoạn tiếp theo.
+% Bản đối chiếu: sections/vi/future_directions.tex
+\section{Future Directions}
+\label{sec:future_directions}
+
+The current pipeline provides a basis for extending participant-level evaluation, refining the input representation and examining the relationship between EEG predictions and task behavior. The following experiments are proposed for subsequent work.
+
+\begin{itemize}
+\item \textbf{Evaluate stability across participants.} Repeat participant-disjoint splits and training seeds, estimate uncertainty at participant level, and use matched fitting and model-selection protocols for ML and DL. Future development should use training/validation data, with a separately reserved cohort for final evaluation.
+\item \textbf{Compare channel sets and preprocessing settings.} Compare the current 16-channel representation with all 127 recorded EEG channels under the same evaluation protocol. Examine ICA component selection and amplitude thresholds together with trial retention, target recall and macro-F1 to identify settings that preserve useful information.
+\item \textbf{Extend response-time analysis within participants.} Compare target recall across response-time groups separately for each participant, retaining trials without an eligible response as a separate category. This would help assess whether the pooled pattern is consistent across individuals. Response-aligned EEG analysis could then explore the timing of information associated with task responses.
+\item \textbf{Develop spatial and temporal explanations.} Combine temporal occlusion with channel or scalp-region occlusion, vary the masking window and reference value, and compare stimulus-aligned with response-aligned patterns. These experiments could clarify which locations and intervals support classification and guide hypotheses about ERP-related and later task activity.
+\end{itemize}
+

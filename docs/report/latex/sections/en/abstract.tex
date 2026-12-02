@@ -1,0 +1,7 @@
+% Tóm tắt mục tiêu, cách làm và kết quả chính.
+% Bản đối chiếu: sections/vi/abstract.tex
+\section{Abstract}
+\label{sec:abstract}
+
+This project investigated single-trial classification of frequent standard and rare target stimuli using the Nencki–Symfonia Oddball EEG recordings from 42 participants. Preprocessing combined common-average referencing, 0.5–30 Hz filtering, participant-specific ICA assessment, 16-channel selection, resampling to 128 Hz, prestimulus baseline correction and amplitude-based epoch rejection. The selected processing version retained 24,226 trials. Participants were separated into 34 training and eight test participants. Classical ML used 320 features formed from 50 ms channel-wise averages; two DL networks used the 16 × 129 EEG arrays directly. EEG-Inception achieved the highest observed test macro-F1 of 0.8440 and balanced accuracy of 0.8632, compared with macro-F1 of 0.7578 for the initial RBF SVM. Temporal occlusion showed sensitivity to both middle and late poststimulus intervals. These findings apply to the tested configurations and fixed participant split. Differences in fitting protocols, heuristic artifact decisions and the lack of repeated-split evaluation limit broader conclusions.
+

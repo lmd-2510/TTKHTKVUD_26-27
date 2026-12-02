@@ -1,0 +1,70 @@
+% ERP, phân bố đặc trưng và phép che thời gian.
+% Bản đối chiếu: sections/vi/visualization.tex
+\section{Visualization and Model Explanation}
+\label{sec:visualization}
+
+\subsection{ERP at Pz}
+
+For each of the 34 training participants, class-specific averages were computed at Pz and then averaged across participants with equal participant weighting. Shading shows one between-participant standard deviation. The model-ready epochs contain the poststimulus interval, so this plot begins at 0 ms.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/erp_pz.png}
+\captionof{figure}{Pz ERP for standard and target trials after preprocessing. Shading describes participant variability.}
+\label{fig:erp_pz}
+\end{minipage}\par\medskip
+
+The target waveform showed a broad positive response with a maximum within 300–600 ms at approximately 445 ms and 5.84 µV. Standard and target averages separated over much of the middle and later poststimulus interval. This timing and parietal positivity are consistent with the Oddball P3 response discussed by the dataset authors. The plot is descriptive and no statistical test of the waveform difference was performed. \citep{dataset_paper}
+
+\subsection{Distributions of ML features}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/feature_distributions_pz.png}
+\captionof{figure}{Training-trial distributions of Pz mean amplitudes in the prespecified 300–350, 400–450 and 500–550 ms windows. Histograms are normalized within each class so that their different sample counts do not determine the displayed height.}
+\label{fig:feature_distributions_pz}
+\end{minipage}\par\medskip
+
+These distributions illustrate the representation supplied to LDA and SVM. Each value summarizes one channel over one 50 ms window. Distribution overlap shows why a single selected feature can leave ambiguous trials. Classification combines information across 16 channels and 20 windows. These plots provide examples of the features and do not measure the models' feature importance.
+
+\subsection{Temporal occlusion of the DL checkpoints}
+
+The selected checkpoints were evaluated without further fitting. First, unmodified predictions were checked against the saved confusion matrices. Each of ten consecutive 100 ms intervals was then masked across all 16 channels, one interval at a time. Masked values were set to zero after normalization, equivalent to the channel mean estimated on fitting participants. The final interval included the 1000 ms endpoint.
+
+For each interval, the reported effect was the unmasked test macro-F1 minus the masked macro-F1. A positive effect means masking reduced performance. This is a perturbation-sensitivity experiment using the same baseline-replacement idea described in occlusion methods. The project implementation evaluates aggregate performance changes over intervals. \citep{occlusion}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/occlusion_compact_eeg_cnn.png}
+\captionof{figure}{Compact CNN macro-F1 changes after masking each 100 ms interval.}
+\label{fig:occlusion_compact_eeg_cnn}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/occlusion_eeg_inception.png}
+\captionof{figure}{EEG-Inception macro-F1 changes under the same masking procedure.}
+\label{fig:occlusion_eeg_inception}
+\end{minipage}\par\medskip
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}}
+\toprule
+\textbf{Network} & \textbf{Most influential masked interval} & \textbf{Unmasked macro-F1} & \textbf{Masked macro-F1} & \textbf{Decrease} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Network} & \textbf{Most influential masked interval} & \textbf{Unmasked macro-F1} & \textbf{Masked macro-F1} & \textbf{Decrease} \\
+\midrule\endhead
+\bottomrule\endfoot
+Compact EEG CNN & 500–600 ms & 0.7937 & 0.7721 & 0.0216 \\
+EEG-Inception & 700–800 ms & 0.8440 & 0.8117 & 0.0323 \\
+\end{longtable}
+\endgroup
+
+Compact CNN was also sensitive to 400–500 ms (decrease 0.0192) and 300–400 ms (0.0173). EEG-Inception was sensitive to 600–700 ms (0.0299), 300–400 ms (0.0278), 800–900 ms (0.0219), and 400–500 ms (0.0204). The first 200 ms produced relatively small changes for both networks. Masking 0–100 ms slightly improved Compact CNN macro-F1 by 0.0014; performance changes need not be positive.
+
+Both networks show sensitivity within the ERP interval, while EEG-Inception also uses information in later intervals. The strongest EEG-Inception change at 700–800 ms means that its decision cannot be attributed entirely to the P300 peak. Late information could reflect extended processing or responses associated with the task; these alternatives were not separated experimentally. These results describe sensitivity to the chosen mask and do not identify causal neural sources.
+

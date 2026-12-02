@@ -1,0 +1,78 @@
+% So sánh kết quả trên cùng tập test.
+% Bản đối chiếu: sections/vi/model_comparison.tex
+\section{Comparison of Machine Learning and Deep Learning}
+\label{sec:model_comparison}
+
+All five models were evaluated on the same 3,896 standard and 638 target trials from eight held-out participants. Macro-F1 gives equal weight to the two class-specific F1 values, making the complete failure of the majority baseline to detect targets visible.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-12\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}>{\raggedright\arraybackslash}p{0.1520\tablewidth}}
+\toprule
+\textbf{Model} & \textbf{Test macro-F1} & \textbf{Standard correct} & \textbf{Standard predicted target} & \textbf{Target predicted standard} & \textbf{Target correct} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Model} & \textbf{Test macro-F1} & \textbf{Standard correct} & \textbf{Standard predicted target} & \textbf{Target predicted standard} & \textbf{Target correct} \\
+\midrule\endhead
+\bottomrule\endfoot
+Majority baseline & 0.4622 & 3,896 & 0 & 638 & 0 \\
+Shrinkage LDA & 0.7103 & 3,258 & 638 & 176 & 462 \\
+RBF SVM & 0.7578 & 3,690 & 206 & 294 & 344 \\
+Compact EEG CNN & 0.7937 & 3,620 & 276 & 199 & 439 \\
+EEG-Inception & \textbf{0.8440} & 3,673 & 223 & 138 & 500 \\
+\end{longtable}
+\endgroup
+
+Confusion matrices use standard then target for rows and columns. Rows indicate the true class and columns the prediction.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/model_comparison.png}
+\captionof{figure}{Macro-F1 for the five implemented configurations on the common test participants.}
+\label{fig:model_comparison}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/confusion_rbf_svm.png}
+\captionof{figure}{Confusion matrix of the strongest initial ML configuration.}
+\label{fig:confusion_rbf_svm}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/confusion_eeg_inception.png}
+\captionof{figure}{Confusion matrix of the highest-scoring DL configuration.}
+\label{fig:confusion_eeg_inception}
+\end{minipage}\par\medskip
+
+EEG-Inception exceeded SVM macro-F1 by 0.0861 and Compact CNN by 0.0503. It correctly identified 500/638 targets (78.4\%), compared with 439/638 (68.8\%) for Compact CNN, 462/638 (72.4\%) for LDA and 344/638 (53.9\%) for SVM. Relative to SVM, EEG-Inception recovered 156 additional targets with 17 additional false target predictions. Relative to LDA, it recovered 38 additional targets and generated 415 fewer false target predictions.
+
+Balanced accuracy computed from the same confusion matrices gives the following complementary comparison.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-6\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.4800\tablewidth}>{\raggedright\arraybackslash}p{0.2600\tablewidth}>{\raggedright\arraybackslash}p{0.2600\tablewidth}}
+\toprule
+\textbf{Model} & \textbf{Macro-F1} & \textbf{Balanced accuracy} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Model} & \textbf{Macro-F1} & \textbf{Balanced accuracy} \\
+\midrule\endhead
+\bottomrule\endfoot
+Majority baseline & 0.4622 & 0.5000 \\
+Shrinkage LDA & 0.7103 & 0.7802 \\
+RBF SVM & 0.7578 & 0.7432 \\
+Compact EEG CNN & 0.7937 & 0.8086 \\
+EEG-Inception & 0.8440 & 0.8632 \\
+\end{longtable}
+\endgroup
+
+EEG-Inception ranked highest on both measures. LDA exceeded SVM in balanced accuracy because it recovered more targets, while SVM achieved higher macro-F1 through its different precision–recall tradeoff.
+
+The shared test set supports comparison of these fitted systems. Their fitting protocols differ. ML used all 34 training participants, while DL used 30 for fitting and four for validation. DL selected an epoch over 100 validation assessments; ML used fixed initial hyperparameters. These differences should be considered when interpreting the observed ranking.
+

@@ -1,0 +1,65 @@
+% Bộ dữ liệu, file được chọn và mã sự kiện.
+% Bản đối chiếu: sections/en/dataset.tex
+\section{Bộ dữ liệu và thu thập dữ liệu}
+\label{sec:dataset}
+
+\subsection{Bộ dữ liệu và lựa chọn bản ghi}
+
+Nencki–Symfonia EEG/ERP, mã OpenNeuro \path{ds004621}, chứa bản ghi của 42 người trưởng thành khỏe mạnh trong ba tác vụ Oddball, MSIT+, SRT và một phiên nghỉ. Nghiên cứu sử dụng mũ 128 điện cực. Bản ghi Oddball có tần số lấy mẫu gốc 1.000 Hz; bảng kênh đã tải liệt kê \textbf{127 kênh EEG mỗi người}. Tiền xử lý sử dụng các kênh ghi được cho ICA, sau đó chọn 16 kênh làm đầu vào mô hình. \citep{dataset_paper,openneuro,events_metadata}
+
+Nhóm chọn Oddball vì câu hỏi nghiên cứu yêu cầu phân biệt standard thường gặp với target hiếm gặp trên từng đoạn EEG. Oddball còn có distractor hiếm gặp. Người tham gia được hướng dẫn bấm nút khi target xuất hiện. Metadata mô tả tỷ lệ xấp xỉ 76\% standard, 12\% target và 12\% distractor. Phạm vi tải bỏ qua MSIT+, SRT, phiên nghỉ, bảng thông tin người và các file phụ, do bài phân loại này sử dụng EEG cùng mốc kích thích Oddball. \citep{dataset_paper,openneuro,events_metadata}
+
+\subsection{Các file và nguồn dữ liệu}
+
+Nhóm tải 213 file cho 42 người, tổng 27,19 GiB, từ bản sao công khai OpenNeuro. Mỗi người có năm file, cùng ba file metadata dùng chung. Manifest lưu nguồn, dung lượng, mã kiểm tra và thống kê sự kiện, kênh theo người. \citep{openneuro,acquisition}
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-4\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.3000\tablewidth}>{\raggedright\arraybackslash}p{0.7000\tablewidth}}
+\toprule
+\textbf{File} & \textbf{Vai trò trong phân tích} \\
+\midrule\endfirsthead
+\toprule
+\textbf{File} & \textbf{Vai trò trong phân tích} \\
+\midrule\endhead
+\bottomrule\endfoot
+\path{*_eeg.eeg} & Các mẫu EEG liên tục ở định dạng nhị phân BrainVision. \\
+\path{*_eeg.vhdr} & Header để MNE mở bản ghi, mô tả định dạng tín hiệu và liên kết file tín hiệu, marker. \\
+\path{*_eeg.vmrk} & Marker BrainVision tại các vị trí mẫu. \\
+\path{*_events.tsv} & Bảng sự kiện; onset là thời điểm theo giây, event\_type xác định loại sự kiện. \\
+\path{*_channels.tsv} & Danh sách kênh để xác định loại EEG và kiểm tra số kênh ghi được. \\
+\path{task-oddball_eeg.json} & Mô tả chung của Oddball và các thông số thu tín hiệu. \\
+\path{task-oddball_events.json} & Từ điển chung giải nghĩa bảng sự kiện và mã sự kiện. \\
+\path{dataset_description.json} & Thông tin nhận diện và nguồn bộ dữ liệu. \\
+\end{longtable}
+\endgroup
+
+\subsection{Mã sự kiện và các lượt ứng viên}
+
+Mỗi thời điểm xuất hiện standard hoặc target xác định một lượt ứng viên. Nhóm dùng onset trong \path{events.tsv} làm mốc 0 để cắt lượt và mã kích thích để gán lớp. Lần bấm nút được ghi riêng. Target vẫn có nhãn target khi người tham gia quên bấm. EEG liên tục và bảng sự kiện gốc giữ toàn bộ loại sự kiện. \citep{events_metadata,acquisition}
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-8\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2800\tablewidth}>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.2400\tablewidth}}
+\toprule
+\textbf{Mã sự kiện} & \textbf{Ý nghĩa} & \textbf{Số dòng sự kiện gốc} & \textbf{Cách sử dụng} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mã sự kiện} & \textbf{Ý nghĩa} & \textbf{Số dòng sự kiện gốc} & \textbf{Cách sử dụng} \\
+\midrule\endhead
+\bottomrule\endfoot
+\path{S 5} & Kích thích standard, thường gặp & 21.018 & Lớp 0 \\
+\path{S 6} & Kích thích target & 3.422 & Lớp 1 \\
+\path{S 7} & Distractor, kích thích gây nhiễu & 3.425 & Bỏ qua khi tạo mẫu hai lớp \\
+\path{S 1} & Phản ứng bấm nút được ghi nhận & 3.872 & Giữ trong metadata \\
+\path{S 10} & Mốc nghỉ & 168 & Giữ trong metadata \\
+\path{S 12} & Bắt đầu lượt ghi & 125 & Giữ trong metadata \\
+\end{longtable}
+\endgroup
+
+Kiểm kê còn có một dòng cho mỗi mã \path{R 15}, \path{S 14}, \path{S 15} và hai dòng được báo là \path{empty}. Ánh xạ hai lớp chỉ dùng S 5 và S 6. Có \textbf{24.440 lượt ứng viên}, trong đó \textbf{86,0\% là standard}. Đây là thống kê trước kiểm tra epoch và loại nhiễu. Số lượng sau xử lý trình bày ở phần tiếp theo. \citep{acquisition}
+

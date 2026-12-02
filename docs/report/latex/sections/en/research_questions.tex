@@ -1,0 +1,16 @@
+% Trả lời ba câu hỏi nghiên cứu dựa trên kết quả.
+% Bản đối chiếu: sections/vi/research_questions.tex
+\section{Discussion of the Research Questions}
+\label{sec:research_questions}
+
+\subsection{RQ1. What is the best single-trial classification result for frequent versus target stimuli?}
+
+The highest test macro-F1 among the implemented configurations was \textbf{0.8440}, obtained by EEG-Inception using 16 channels and a one-second single-trial input. Its confusion matrix contained 3,673 correctly classified standards, 223 false target predictions, 138 missed targets and 500 correctly classified targets. This result applies to the fixed participant-level split and current preprocessing version. It is the best observed configuration in this project.
+
+\subsection{RQ2. Is deep learning better than standard machine learning for single-trial classification?}
+
+Both implemented DL networks exceeded the strongest initial ML baseline in macro-F1. Compact CNN achieved 0.7937 and EEG-Inception 0.8440, compared with 0.7578 for SVM. These observations support DL for the configurations and split studied. A broader conclusion requires repeated participant splits, balanced model-selection effort and uncertainty estimates. In addition, direct time-series input and 50 ms mean features differ in retained temporal detail, so the comparison combines architecture and input-representation choices.
+
+\subsection{RQ3. Are the features discovered by the deep learning model explainable?}
+
+Temporal occlusion showed that the networks used information approximately 300–600 ms after stimulus onset; EEG-Inception also used information in the 600–900 ms interval. The 300–600 ms interval overlaps the broad target positivity observed at Pz. These results identify time intervals useful for classification. Because each mask covered all 16 channels together, this experiment does not identify which channel contributed most. Channel-specific and response-aligned analyses could further examine the processes associated with this information.

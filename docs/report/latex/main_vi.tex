@@ -1,0 +1,43 @@
+% Báo cáo tiếng Việt để đọc hiểu; bản nộp tiếng Anh dùng main.tex.
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{cover_vi}
+\hypersetup{pageanchor=true}
+\begingroup\small\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup\clearpage
+\input{sections/vi/abstract}
+
+\input{sections/vi/introduction}
+
+\input{sections/vi/dataset}
+
+\input{sections/vi/preprocessing}
+
+\input{sections/vi/participant_split}
+
+\input{sections/vi/classical_ml}
+
+\input{sections/vi/deep_learning}
+
+\input{sections/vi/model_comparison}
+
+\input{sections/vi/visualization}
+
+\input{sections/vi/response_time}
+
+\input{sections/vi/research_questions}
+
+\input{sections/vi/future_directions}
+
+\input{sections/vi/conclusion}
+
+\input{sections/vi/contributions}
+\FloatBarrier\clearpage\bibliographystyle{unsrtnat}\bibliography{references}
+\end{document}

@@ -1,0 +1,14 @@
+% Các thí nghiệm đề xuất cho giai đoạn tiếp theo.
+% Bản đối chiếu: sections/en/future_directions.tex
+\section{Định hướng phát triển}
+\label{sec:future_directions}
+
+Quy trình hiện tại tạo cơ sở để mở rộng đánh giá theo người, hoàn thiện biểu diễn đầu vào và khảo sát mối liên hệ giữa dự đoán EEG với hành vi trong tác vụ. Các thí nghiệm sau được đề xuất cho giai đoạn tiếp theo.
+
+\begin{itemize}
+\item \textbf{Đánh giá tính ổn định giữa những người tham gia.} Lặp lại các lần chia không trùng người và seed huấn luyện, ước lượng bất định theo người, đồng thời dùng quy trình fit và chọn mô hình tương đương cho ML và DL. Việc phát triển tiếp theo sử dụng train/validation; một nhóm được dành riêng sẽ dùng cho đánh giá cuối.
+\item \textbf{So sánh bộ kênh và thiết lập tiền xử lý.} So sánh biểu diễn 16 kênh hiện tại với toàn bộ 127 kênh EEG được ghi bằng cùng quy trình đánh giá. Khảo sát lựa chọn thành phần ICA và ngưỡng biên độ cùng với số lượt giữ lại, target recall và macro-F1 để xác định thiết lập bảo toàn thông tin hữu ích.
+\item \textbf{Mở rộng phân tích thời gian phản ứng trong từng người.} So sánh target recall giữa các nhóm thời gian phản ứng riêng cho từng người, giữ nhóm không tìm thấy phản hồi hợp lệ thành một nhóm riêng. Bước này giúp đánh giá xu hướng tổng hợp có nhất quán giữa các cá nhân hay không. Sau đó có thể phân tích EEG căn theo thời điểm phản hồi để khảo sát thời gian xuất hiện thông tin liên quan đến phản ứng trong tác vụ.
+\item \textbf{Phát triển giải thích theo không gian và thời gian.} Kết hợp che theo thời gian với che từng kênh hoặc vùng điện cực, thay đổi độ rộng cửa sổ và giá trị tham chiếu, đồng thời đối chiếu tín hiệu căn theo kích thích với tín hiệu căn theo phản hồi. Các thí nghiệm này giúp làm rõ vị trí và khoảng thời gian hỗ trợ phân loại, từ đó xây dựng giả thuyết về thông tin ERP và hoạt động muộn trong tác vụ.
+\end{itemize}
+

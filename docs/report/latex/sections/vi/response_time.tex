@@ -1,0 +1,54 @@
+% Phân tích bổ sung trên validation theo thời gian bấm nút.
+% Bản đối chiếu: sections/en/response_time.tex
+\section{Phân tích bổ sung về thời gian phản ứng và khả năng nhận diện target}
+\label{sec:response_time}
+
+\subsection{Câu hỏi và quy trình phân tích}
+
+Từ độ nhạy ở khoảng muộn trong phép che thời gian, phân tích này đặt câu hỏi: khả năng nhận diện target có tương đương giữa các lượt có thời gian phản ứng khác nhau không? Phân tích áp dụng cho cả năm mô hình. Thời gian phản ứng chỉ dùng để chia nhóm khi phân tích dự đoán, không được đưa vào đầu vào mô hình.
+
+Mỗi epoch target được giữ lại được ghép với sự kiện kích thích gốc bằng mã người tham gia và vị trí mẫu trong bản ghi. Phản hồi hợp lệ là marker S 1 đầu tiên xuất hiện từ 100 ms đến trước 1.000 ms sau kích thích, đồng thời trước kích thích S 5/S 6/S 7 kế tiếp. Các lượt không tìm thấy marker thỏa điều kiện được tách riêng; điều này không khẳng định người tham gia hoàn toàn không bấm nút ngoài khoảng ghép đã chọn.
+
+Phân vị 25 và 75 của thời gian phản ứng hợp lệ ở các epoch target được giữ lại từ 30 người fit xác định hai ngưỡng xấp xỉ 446 và 582 ms. Nhóm nhanh có thời gian không vượt ngưỡng dưới; nhóm vừa lớn hơn ngưỡng dưới và không vượt ngưỡng trên; nhóm chậm lớn hơn ngưỡng trên. Code dùng ngưỡng đầy đủ độ chính xác trong summary; số mili giây trình bày được làm tròn.
+
+Phân tích chỉ dùng sub-10, sub-20, sub-27 và sub-28: 2.309 epoch validation, gồm 1.985 standard và 324 target. Baseline, LDA và SVM được fit lại với cấu hình cố định trên cùng 30 người dùng để fit DL. Hai checkpoint DL có sẵn được sử dụng lại, không train lại. Vì vậy, nhóm người fit ML ở phân tích validation này khác thí nghiệm ML chính dùng 34 người để đánh giá test. Phần mở rộng không dùng dự đoán của người thuộc tập test.
+
+\subsection{Kết quả và diễn giải}
+
+Thước đo trong bảng là target recall: số target dự đoán đúng chia cho tổng target thật trong từng nhóm. Đây không phải macro-F1 và không thể hiện số standard bị dự đoán nhầm thành target.
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}>{\raggedright\arraybackslash}p{0.1800\tablewidth}}
+\toprule
+\textbf{Mô hình} & \textbf{Nhanh (n=51)} & \textbf{Vừa (n=163)} & \textbf{Chậm (n=95)} & \textbf{Không có phản hồi hợp lệ (n=15)} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Mô hình} & \textbf{Nhanh (n=51)} & \textbf{Vừa (n=163)} & \textbf{Chậm (n=95)} & \textbf{Không có phản hồi hợp lệ (n=15)} \\
+\midrule\endhead
+\bottomrule\endfoot
+Majority baseline & 0,0\% & 0,0\% & 0,0\% & 0,0\% \\
+Shrinkage LDA & 94,1\% & 86,5\% & 82,1\% & 40,0\% \\
+RBF SVM & 90,2\% & 84,0\% & 76,8\% & 33,3\% \\
+Compact CNN & 96,1\% & 83,4\% & 74,7\% & 26,7\% \\
+EEG-Inception & 96,1\% & 88,3\% & 85,3\% & 20,0\% \\
+\end{longtable}
+\endgroup
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/target_recall_by_response_time.png}
+\captionof{figure}{Phân tích thời gian phản ứng trên cả năm mô hình. Số mẫu là số epoch target, giống nhau giữa các mô hình. Ngưỡng chia nhóm được tính từ người thuộc tập fit. Nhóm không tìm thấy phản hồi hợp lệ chỉ có 15 target.}
+\label{fig:target_recall_by_response_time}
+\end{minipage}\par\medskip
+
+Cả bốn mô hình học được đều có target recall tổng hợp giảm từ nhóm nhanh sang vừa rồi chậm. EEG-Inception giữ recall cao nhất ở nhóm vừa và chậm, lần lượt 88,3\% và 85,3\%. Mức giảm từ nhanh sang chậm của mạng này khoảng 10,8 điểm phần trăm, so với 21,3 điểm của Compact CNN. Majority baseline luôn dự đoán standard nên target recall bằng 0 trong mọi nhóm. Các mô hình học được cũng nhận diện kém ở nhóm không có phản hồi hợp lệ, nhưng nhóm này ít mẫu.
+
+Thành phần người tham gia giới hạn cách diễn giải: sub-27 đóng góp 42/51 target phản ứng nhanh, còn sub-10 đóng góp 14/15 target không tìm thấy phản hồi hợp lệ. Vì vậy, chênh lệch tổng hợp có thể phản ánh cả thời gian phản ứng và đặc điểm riêng từng người. Validation cũng đã dùng để chọn checkpoint DL, nên đây là phân tích mô tả, chưa phải đánh giá độc lập. Chưa tính khoảng bất định hay kiểm định ý nghĩa thống kê.
+
+Kết luận được hỗ trợ là có mối liên hệ quan sát được giữa nhóm thời gian phản ứng và khả năng nhận diện target trên nhóm validation này. Phân tích chưa chứng minh phản ứng chậm gây dự đoán sai, xác định nguồn thần kinh vận động, hoặc chứng minh độ nhạy ở khoảng muộn là do bấm nút. Bước đối chiếu riêng trong từng người có thể giúp đánh giá tính nhất quán của xu hướng tổng hợp; hiện chưa hoàn thành bước đó.
+
+Bằng chứng phân tích được lưu tại \path{results/analysis/response_models/summary.json} và \path{predictions.csv}; cách ghép phản hồi được mô tả trong \path{scripts/analyze_responses.py} và \path{scripts/analyze_model_responses.py}.
+

@@ -1,0 +1,19 @@
+% Giới thiệu bài toán và ba câu hỏi của đề bài.
+% Bản đối chiếu: sections/vi/introduction.tex
+\section{Introduction and Objectives}
+\label{sec:introduction}
+
+An Oddball task presents frequent standard stimuli among rarer stimuli, including targets that require a response. EEG records the electrical activity measured at scalp electrodes over time. Averaging stimulus-aligned EEG trials can reveal event-related potentials (ERPs), including the broad target-related positivity illustrated in the dataset publication. Single-trial classification asks whether one stimulus-aligned EEG segment contains enough information to identify the presented stimulus without averaging several trials together. \citep{dataset_paper}
+
+The project compared explicit temporal averaging features with features learned by compact neural networks. It also examined which poststimulus intervals influenced the networks' predictions. All model inputs were derived from the selected Oddball standard and target trials. Distractors were excluded from the binary label mapping.
+
+The three research questions were taken from the assignment.
+
+\begin{enumerate}
+\item What is the best single-trial classification result for frequent versus target stimuli?
+\item Is deep learning better for single-trial classification than standard machine learning in the tested setting?
+\item Are the features discovered by the deep learning model explainable?
+\end{enumerate}
+
+The workflow comprised dataset acquisition, signal preprocessing, participant-level splitting, ML feature extraction, ML/DL fitting, held-out evaluation and descriptive visualization.
+

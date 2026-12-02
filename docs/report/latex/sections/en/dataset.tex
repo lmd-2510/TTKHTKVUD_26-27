@@ -1,0 +1,65 @@
+% Bộ dữ liệu, file được chọn và mã sự kiện.
+% Bản đối chiếu: sections/vi/dataset.tex
+\section{Dataset and Data Acquisition}
+\label{sec:dataset}
+
+\subsection{Dataset and recording selection}
+
+The Nencki–Symfonia EEG/ERP dataset (OpenNeuro accession \path{ds004621}) contains recordings from 42 healthy adults across three experimental tasks (Oddball, MSIT+, and SRT) and a resting-state protocol. The study used a 128-electrode cap. The Oddball recordings were sampled at 1,000 Hz, and the downloaded channel tables list \textbf{127 EEG channels per participant}. Preprocessing used the available recorded EEG channels for ICA, followed by selection of 16 channels for model input. \citep{dataset_paper,openneuro,events_metadata}
+
+We selected the Oddball recordings because the research question asks whether a single EEG segment can distinguish a frequent standard stimulus from a rare target stimulus. The Oddball protocol also presented rare distractors. Participants were instructed to press a button when a target appeared. The task metadata gives approximate stimulus proportions of 76\% standard, 12\% target, and 12\% distractor. The download excluded MSIT+, SRT, resting-state recordings, participant metadata tables, and auxiliary study files because the binary classification uses the Oddball EEG and stimulus markers. \citep{dataset_paper,openneuro,events_metadata}
+
+\subsection{Files and provenance}
+
+We retrieved 213 files for 42 participants (27.19 GiB) from the public OpenNeuro mirror. The download contains five files per participant and three shared metadata files. The acquisition manifest records each file's source, size, checksum, and the per-participant event and channel counts. \citep{openneuro,acquisition}
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-4\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.3000\tablewidth}>{\raggedright\arraybackslash}p{0.7000\tablewidth}}
+\toprule
+\textbf{File} & \textbf{Role in the analysis} \\
+\midrule\endfirsthead
+\toprule
+\textbf{File} & \textbf{Role in the analysis} \\
+\midrule\endhead
+\bottomrule\endfoot
+\path{*_eeg.eeg} & Continuous EEG samples in BrainVision binary format. \\
+\path{*_eeg.vhdr} & BrainVision header used to open the recording in MNE. It specifies the signal format and references the signal and marker files. \\
+\path{*_eeg.vmrk} & BrainVision event markers at sample positions. \\
+\path{*_events.tsv} & Event table. The \path{onset} field gives event time in seconds and \path{event_type} identifies the event. \\
+\path{*_channels.tsv} & Channel inventory used to identify EEG channels and verify the recorded channel count. \\
+\path{task-oddball_eeg.json} & Shared description of the Oddball protocol and acquisition settings. \\
+\path{task-oddball_events.json} & Shared dictionary for the event table and its codes. \\
+\path{dataset_description.json} & Dataset identification and provenance. \\
+\end{longtable}
+\endgroup
+
+\subsection{Event codes and candidate trials}
+
+One standard or target onset defines one candidate trial. We use the stimulus onset in \path{events.tsv} as time zero for epoching and use the stimulus code to assign the class. Button presses are recorded separately. A target retains its target label even if the participant did not press the button. The downloaded continuous EEG and event tables preserve all event types. \citep{events_metadata,acquisition}
+
+\FloatBarrier
+\begingroup
+\small\setlength{\tabcolsep}{4pt}
+\setlength{\tablewidth}{\dimexpr\textwidth-8\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2800\tablewidth}>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.2400\tablewidth}>{\raggedright\arraybackslash}p{0.2400\tablewidth}}
+\toprule
+\textbf{Event code} & \textbf{Meaning} & \textbf{Raw event rows} & \textbf{Use} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Event code} & \textbf{Meaning} & \textbf{Raw event rows} & \textbf{Use} \\
+\midrule\endhead
+\bottomrule\endfoot
+\path{S 5} & Standard or frequent stimulus & 21,018 & Class 0 \\
+\path{S 6} & Target stimulus & 3,422 & Class 1 \\
+\path{S 7} & Distractor or deviant stimulus & 3,425 & Excluded from the binary sample set \\
+\path{S 1} & Recorded button response & 3,872 & Retained as event metadata \\
+\path{S 10} & Break marker & 168 & Retained as event metadata \\
+\path{S 12} & Beginning-of-run marker & 125 & Retained as event metadata \\
+\end{longtable}
+\endgroup
+
+The inventory also lists one entry each for \path{R 15}, \path{S 14}, and \path{S 15}, plus two entries reported as \path{empty}. The binary label mapping uses only \path{S 5} and \path{S 6}. The downloaded event tables contain \textbf{24,440 candidate binary trials}, of which \textbf{86.0\% are standard}. These counts precede epoch validation and artifact rejection. Post-preprocessing counts are reported in the following section. \citep{acquisition}
+
