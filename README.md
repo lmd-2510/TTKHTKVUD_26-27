@@ -152,6 +152,21 @@ python scripts/visualize.py
 
 Script tạo confusion matrix, đường học, so sánh mô hình, ERP Pz, phân bố đặc trưng và occlusion theo khoảng 100 ms. Đầu ra PNG, PDF và JSON ở `results/figures/`.
 
+### 9. Thử nghiệm B với trọng số thời gian phản hồi
+
+Chạy trên server sau khi đã có checkpoint EEG-Inception và kết quả `analyze_responses.py`.
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/train_rt_weighted.py --epochs 100 --slow-multipliers 1 1.25
+```
+
+Script đọc EEG đã xử lý theo `configs/splits.json`, lấy đúng 30 người fit và 4 người validation từ checkpoint EEG-Inception. Hai lượt train mới dùng cùng seed, thứ tự batch, chuẩn hóa và cấu hình optimizer. Lượt hệ số 1 là đối chứng. Lượt hệ số 1,25 tăng trọng số tương đối cho target có RT lớn hơn phân vị 75 của target hợp lệ trong 30 người fit. Trọng số RT của toàn bộ target fit được chuẩn hóa về trung bình 1, gồm cả target thiếu RT. Nhãn phân loại vẫn là standard/target. Ngưỡng dự đoán giữ ở argmax và checkpoint được chọn bằng macro-F1 validation.
+
+Kết quả lưu tại `results/analysis/rt_weighting/eeg_inception/`. `summary.json` chứa ma trận nhầm lẫn, macro-F1, chênh lệch so đối chứng và recall theo RT cho từng người. `predictions.csv` lưu dự đoán từng lượt. Mỗi thư mục `slow_1/` và `slow_1.25/` chứa `history.json` và `validation.json`. Checkpoint mới lưu tại `results/checkpoints/rt_weighting/eeg_inception/`.
+
+Đây là thí nghiệm thăm dò trên bốn người validation đã dùng trước đó. Cần kiểm tra mức tăng qua các lượt chia theo người và seed trước khi chốt đánh giá test. Bước B chỉ dùng dữ liệu của 34 người train. Hướng C học thêm nhiệm vụ RT sẽ thực hiện sau khi xem kết quả B.
+
 ## Kết quả của phiên bản đã chạy
 
 | Mô hình | Macro-F1 test |
