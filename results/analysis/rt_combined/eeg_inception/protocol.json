@@ -1,0 +1,94 @@
+{
+  "scope": "Exploratory participant validation experiment rt_combined",
+  "model": "eeg_inception_rt_multitask",
+  "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+  "fit_participants": [
+    "sub-01",
+    "sub-03",
+    "sub-04",
+    "sub-05",
+    "sub-06",
+    "sub-11",
+    "sub-12",
+    "sub-13",
+    "sub-14",
+    "sub-17",
+    "sub-19",
+    "sub-21",
+    "sub-22",
+    "sub-23",
+    "sub-24",
+    "sub-25",
+    "sub-26",
+    "sub-29",
+    "sub-30",
+    "sub-31",
+    "sub-32",
+    "sub-33",
+    "sub-34",
+    "sub-35",
+    "sub-36",
+    "sub-37",
+    "sub-38",
+    "sub-39",
+    "sub-40",
+    "sub-42"
+  ],
+  "validation_participants": [
+    "sub-10",
+    "sub-20",
+    "sub-27",
+    "sub-28"
+  ],
+  "reference_checkpoint": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/dl/eeg_inception.pt",
+  "reference_checkpoint_sha256": "32056c5c4364ab3c58dec657f67fc541cb01baffd646773790f84a4b673bd494",
+  "trials_sha256": "3a1255e9ad9344abe8547e27d9bb9fb8e749d2a42cfe4336b705154e1ee434d3",
+  "matching_rule": "First S1 from 100 ms up to but excluding 1000 ms after stimulus, before the next S5/S6/S7.",
+  "rt_boundaries_ms": {
+    "fit_target_q25": 446.0000000000548,
+    "fit_target_q75": 581.9999999999936
+  },
+  "auxiliary_label_order": [
+    "fast",
+    "middle",
+    "slow"
+  ],
+  "auxiliary_fit_counts": [
+    582,
+    1166,
+    578
+  ],
+  "auxiliary_mask": "target with eligible RT only; standard and missing RT have auxiliary label -1",
+  "loss": "class-weighted binary CE with normalized slow-target weights + lambda * unweighted RT CE averaged over eligible batch targets",
+  "slow_multiplier": 1.25,
+  "rt_weight_normalization": "mean target RT weight = 1 over all fitting targets, including missing RT",
+  "control": "lambda 0 uses the same slow-target weighting as the auxiliary-task run",
+  "class_weights": [
+    0.5815268158912659,
+    3.5664751529693604
+  ],
+  "epochs": 100,
+  "patience": 0,
+  "seed": 42,
+  "decision": "argmax main logits (fixed threshold)",
+  "selection": "best pooled binary validation macro-F1 per run",
+  "reference_training_arguments": {
+    "splits": "/media/neeyu/hien_31/TTKHTKVUD_26-27/configs/splits.json",
+    "models": [
+      "compact_eeg_cnn",
+      "eeg_inception"
+    ],
+    "epochs": 100,
+    "patience": 0,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "seed": 42,
+    "device": "cuda",
+    "output_dir": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/metrics/dl",
+    "checkpoint_dir": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/dl"
+  },
+  "torch_version": "2.15.0+cu132",
+  "braindecode_version": "2.0.0",
+  "device": "cuda"
+}
