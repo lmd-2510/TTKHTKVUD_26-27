@@ -1,0 +1,331 @@
+{
+  "status": "complete",
+  "scope": "Test evaluation with validation-selected xDAWN and CNN",
+  "macro_f1": 0.808210463830911,
+  "confusion_matrix": [
+    [
+      3818,
+      78
+    ],
+    [
+      284,
+      354
+    ]
+  ],
+  "matrix_rows": "true",
+  "matrix_columns": "predicted",
+  "label_order": [
+    "standard",
+    "target"
+  ],
+  "samples": 4534,
+  "standard": 3896,
+  "target": 638,
+  "selected_config": {
+    "checkpoint": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/xdawn16/k_8.pt",
+    "checkpoint_sha256": "5078ee6a604dfc37d4a13cc770b3bed39ead179b0f10485c7b6affb865225087",
+    "components_per_class": 8,
+    "n_components_total": 16,
+    "epoch": 60,
+    "threshold": 0.8914148807525635,
+    "validation_before_threshold": {
+      "macro_f1": 0.8495151114895985,
+      "confusion_matrix": [
+        [
+          1866,
+          119
+        ],
+        [
+          61,
+          263
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 2309,
+      "standard": 1985,
+      "target": 324
+    },
+    "validation_after_threshold": {
+      "macro_f1": 0.8571870361207323,
+      "confusion_matrix": [
+        [
+          1949,
+          36
+        ],
+        [
+          108,
+          216
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 2309,
+      "standard": 1985,
+      "target": 324
+    },
+    "elapsed_seconds": 220.648208056984,
+    "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+    "decision_rule": "target if target softmax score > threshold; otherwise standard"
+  },
+  "test_participants": [
+    "sub-02",
+    "sub-07",
+    "sub-08",
+    "sub-09",
+    "sub-15",
+    "sub-16",
+    "sub-18",
+    "sub-41"
+  ],
+  "fit_participants": [
+    "sub-01",
+    "sub-03",
+    "sub-04",
+    "sub-05",
+    "sub-06",
+    "sub-11",
+    "sub-12",
+    "sub-13",
+    "sub-14",
+    "sub-17",
+    "sub-19",
+    "sub-21",
+    "sub-22",
+    "sub-23",
+    "sub-24",
+    "sub-25",
+    "sub-26",
+    "sub-29",
+    "sub-30",
+    "sub-31",
+    "sub-32",
+    "sub-33",
+    "sub-34",
+    "sub-35",
+    "sub-36",
+    "sub-37",
+    "sub-38",
+    "sub-39",
+    "sub-40",
+    "sub-42"
+  ],
+  "validation_participants": [
+    "sub-10",
+    "sub-20",
+    "sub-27",
+    "sub-28"
+  ],
+  "per_participant": {
+    "sub-02": {
+      "macro_f1": 0.5570107858243452,
+      "confusion_matrix": [
+        [
+          495,
+          0
+        ],
+        [
+          72,
+          8
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 575,
+      "standard": 495,
+      "target": 80
+    },
+    "sub-07": {
+      "macro_f1": 0.5872909561149522,
+      "confusion_matrix": [
+        [
+          414,
+          18
+        ],
+        [
+          61,
+          14
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 507,
+      "standard": 432,
+      "target": 75
+    },
+    "sub-08": {
+      "macro_f1": 0.901580826109128,
+      "confusion_matrix": [
+        [
+          486,
+          12
+        ],
+        [
+          15,
+          66
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 579,
+      "standard": 498,
+      "target": 81
+    },
+    "sub-09": {
+      "macro_f1": 0.8312150186567164,
+      "confusion_matrix": [
+        [
+          492,
+          6
+        ],
+        [
+          34,
+          47
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 579,
+      "standard": 498,
+      "target": 81
+    },
+    "sub-15": {
+      "macro_f1": 0.8962843543681867,
+      "confusion_matrix": [
+        [
+          487,
+          11
+        ],
+        [
+          17,
+          64
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 579,
+      "standard": 498,
+      "target": 81
+    },
+    "sub-16": {
+      "macro_f1": 0.8955282390166046,
+      "confusion_matrix": [
+        [
+          490,
+          4
+        ],
+        [
+          22,
+          58
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 574,
+      "standard": 494,
+      "target": 80
+    },
+    "sub-18": {
+      "macro_f1": 0.8629700811795415,
+      "confusion_matrix": [
+        [
+          474,
+          9
+        ],
+        [
+          25,
+          54
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 562,
+      "standard": 483,
+      "target": 79
+    },
+    "sub-41": {
+      "macro_f1": 0.7752578462903404,
+      "confusion_matrix": [
+        [
+          480,
+          18
+        ],
+        [
+          38,
+          43
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 579,
+      "standard": 498,
+      "target": 81
+    }
+  },
+  "same_checkpoint_argmax_reference": {
+    "macro_f1": 0.7999498203140979,
+    "confusion_matrix": [
+      [
+        3601,
+        295
+      ],
+      [
+        177,
+        461
+      ]
+    ],
+    "matrix_rows": "true",
+    "matrix_columns": "predicted",
+    "label_order": [
+      "standard",
+      "target"
+    ],
+    "samples": 4534,
+    "standard": 3896,
+    "target": 638
+  },
+  "checkpoint_sha256": "5078ee6a604dfc37d4a13cc770b3bed39ead179b0f10485c7b6affb865225087",
+  "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+  "mne_fit_version": "1.13.2",
+  "torch_version": "2.15.0+cu132"
+}
