@@ -1,0 +1,16 @@
+{
+  "label": "C",
+  "checkpoint": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/rt_multitask/eeg_inception/lambda_0.1.pt",
+  "checkpoint_sha256": "239d60cf6a31e3a82434472a1f9322f804d1b44bd831de70330050bb30c37122",
+  "model": "eeg_inception_rt_multitask",
+  "threshold": 0.7335374355316162,
+  "decision_rule": "target if target softmax score > threshold; otherwise standard",
+  "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+  "validation_participants": [
+    "sub-10",
+    "sub-20",
+    "sub-27",
+    "sub-28"
+  ],
+  "validation_macro_f1": 0.8973006761833209
+}

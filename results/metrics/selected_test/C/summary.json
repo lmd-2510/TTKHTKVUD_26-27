@@ -1,0 +1,298 @@
+{
+  "status": "complete",
+  "scope": "Test evaluation of the validation-selected checkpoint and threshold",
+  "macro_f1": 0.8476424027921057,
+  "confusion_matrix": [
+    [
+      3787,
+      109
+    ],
+    [
+      204,
+      434
+    ]
+  ],
+  "matrix_rows": "true",
+  "matrix_columns": "predicted",
+  "label_order": [
+    "standard",
+    "target"
+  ],
+  "samples": 4534,
+  "standard": 3896,
+  "target": 638,
+  "selected_config": {
+    "label": "C",
+    "checkpoint": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/rt_multitask/eeg_inception/lambda_0.1.pt",
+    "checkpoint_sha256": "239d60cf6a31e3a82434472a1f9322f804d1b44bd831de70330050bb30c37122",
+    "model": "eeg_inception_rt_multitask",
+    "threshold": 0.7335374355316162,
+    "decision_rule": "target if target softmax score > threshold; otherwise standard",
+    "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+    "validation_participants": [
+      "sub-10",
+      "sub-20",
+      "sub-27",
+      "sub-28"
+    ],
+    "validation_macro_f1": 0.8973006761833209
+  },
+  "test_participants": [
+    "sub-02",
+    "sub-07",
+    "sub-08",
+    "sub-09",
+    "sub-15",
+    "sub-16",
+    "sub-18",
+    "sub-41"
+  ],
+  "fit_participants": [
+    "sub-01",
+    "sub-03",
+    "sub-04",
+    "sub-05",
+    "sub-06",
+    "sub-11",
+    "sub-12",
+    "sub-13",
+    "sub-14",
+    "sub-17",
+    "sub-19",
+    "sub-21",
+    "sub-22",
+    "sub-23",
+    "sub-24",
+    "sub-25",
+    "sub-26",
+    "sub-29",
+    "sub-30",
+    "sub-31",
+    "sub-32",
+    "sub-33",
+    "sub-34",
+    "sub-35",
+    "sub-36",
+    "sub-37",
+    "sub-38",
+    "sub-39",
+    "sub-40",
+    "sub-42"
+  ],
+  "validation_participants": [
+    "sub-10",
+    "sub-20",
+    "sub-27",
+    "sub-28"
+  ],
+  "validation_macro_f1_after_threshold_selection": 0.8973006761833209,
+  "per_participant": {
+    "sub-02": {
+      "macro_f1": 0.6934291807618768,
+      "confusion_matrix": [
+        [
+          494,
+          1
+        ],
+        [
+          57,
+          23
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 575,
+      "standard": 495,
+      "target": 80
+    },
+    "sub-07": {
+      "macro_f1": 0.6259647397094431,
+      "confusion_matrix": [
+        [
+          409,
+          23
+        ],
+        [
+          55,
+          20
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 507,
+      "standard": 432,
+      "target": 75
+    },
+    "sub-08": {
+      "macro_f1": 0.8948101495791194,
+      "confusion_matrix": [
+        [
+          492,
+          6
+        ],
+        [
+          21,
+          60
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 579,
+      "standard": 498,
+      "target": 81
+    },
+    "sub-09": {
+      "macro_f1": 0.9142359444711068,
+      "confusion_matrix": [
+        [
+          481,
+          17
+        ],
+        [
+          8,
+          73
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 579,
+      "standard": 498,
+      "target": 81
+    },
+    "sub-15": {
+      "macro_f1": 0.9210545887252715,
+      "confusion_matrix": [
+        [
+          487,
+          11
+        ],
+        [
+          11,
+          70
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 579,
+      "standard": 498,
+      "target": 81
+    },
+    "sub-16": {
+      "macro_f1": 0.9070196567291371,
+      "confusion_matrix": [
+        [
+          492,
+          2
+        ],
+        [
+          21,
+          59
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 574,
+      "standard": 494,
+      "target": 80
+    },
+    "sub-18": {
+      "macro_f1": 0.9176275161227281,
+      "confusion_matrix": [
+        [
+          464,
+          19
+        ],
+        [
+          5,
+          74
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 562,
+      "standard": 483,
+      "target": 79
+    },
+    "sub-41": {
+      "macro_f1": 0.8030994947532064,
+      "confusion_matrix": [
+        [
+          468,
+          30
+        ],
+        [
+          26,
+          55
+        ]
+      ],
+      "matrix_rows": "true",
+      "matrix_columns": "predicted",
+      "label_order": [
+        "standard",
+        "target"
+      ],
+      "samples": 579,
+      "standard": 498,
+      "target": 81
+    }
+  },
+  "same_checkpoint_argmax_reference": {
+    "macro_f1": 0.8440876229167181,
+    "confusion_matrix": [
+      [
+        3689,
+        207
+      ],
+      [
+        148,
+        490
+      ]
+    ],
+    "matrix_rows": "true",
+    "matrix_columns": "predicted",
+    "label_order": [
+      "standard",
+      "target"
+    ],
+    "samples": 4534,
+    "standard": 3896,
+    "target": 638
+  },
+  "checkpoint_sha256": "239d60cf6a31e3a82434472a1f9322f804d1b44bd831de70330050bb30c37122",
+  "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+  "selected_config_sha256": "281f368cada03ffb054891638e50e825db12c31554f6c1db05b62d6996b26572",
+  "selection_source_sha256": "97004c8b53cec72626fa5a8270735c99feb6c5e5b6ddcfe0bbbec8016f652d33",
+  "checkpoint_epoch": 74,
+  "device": "cuda",
+  "torch_version": "2.15.0+cu132",
+  "normalization": "Fitting statistics loaded from the selected checkpoint",
+  "interpretation": "Model and threshold were selected on validation; test is used for evaluation with those fixed settings."
+}

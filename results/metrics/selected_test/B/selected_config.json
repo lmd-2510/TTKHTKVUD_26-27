@@ -1,0 +1,16 @@
+{
+  "label": "B",
+  "checkpoint": "/media/neeyu/hien_31/TTKHTKVUD_26-27/results/checkpoints/rt_weighting/eeg_inception/slow_1.25.pt",
+  "checkpoint_sha256": "82279422884e59b1c1e2fddfc7027f18e088c1e1be23489419ac8c8ed616fe0c",
+  "model": "eeg_inception",
+  "threshold": 0.7232425212860107,
+  "decision_rule": "target if target softmax score > threshold; otherwise standard",
+  "split_sha256": "3cc893f6a2ca8416e533f5711972f741fad1345e263c5d7dfadf78611ef6ce58",
+  "validation_participants": [
+    "sub-10",
+    "sub-20",
+    "sub-27",
+    "sub-28"
+  ],
+  "validation_macro_f1": 0.8848176618144503
+}
