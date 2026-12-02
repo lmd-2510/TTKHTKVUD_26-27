@@ -219,6 +219,17 @@ OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
 
 Đầu ra chứa cùng thống kê bước A cho mô hình gốc, B, C và B+C. `results/analysis/threshold_tuning_combined/selected_config.json` ghi cấu hình thắng trên validation. Đây là kết quả lựa chọn trên validation đã dùng trước đó; nhóm cần kiểm tra độ ổn định qua các lượt chia theo người hoặc seed trước khi đánh giá test.
 
+### 13. Đánh giá cấu hình đã chọn trên test
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  python scripts/evaluate_selected_test.py
+```
+
+Script đọc `results/analysis/threshold_tuning_combined/selected_config.json`, xác nhận hash checkpoint, hash split và danh sách người, rồi chạy suy luận trên tám người test. Chuẩn hóa lấy từ checkpoint. Ngưỡng được áp dụng đúng quy tắc điểm target lớn hơn ngưỡng đã chốt. Kết quả chính là macro-F1 và confusion matrix tại ngưỡng đó; kết quả argmax của cùng checkpoint được lưu thêm để đối chiếu.
+
+Đầu ra nằm tại `results/metrics/selected_test/`, gồm `summary.json`, `predictions.csv` và bản sao `selected_config.json`. Summary có kết quả từng người và cấu hình đã dùng. Đây là lượt đánh giá cấu hình đã chọn từ validation. Việc lựa chọn mô hình trong bước 11–12 dựa trên validation, còn lượt này cung cấp kết quả test để báo cáo.
+
 ## Kết quả của phiên bản đã chạy
 
 | Mô hình | Macro-F1 test |
