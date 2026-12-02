@@ -5,7 +5,7 @@
 
 \subsection{Câu hỏi 1. Kết quả phân loại từng lượt tốt nhất giữa standard và target là gì?}
 
-Trong các cấu hình triển khai, macro-F1 test cao nhất là \textbf{0,8440}, từ EEG-Inception với 16 kênh và đầu vào từng lượt dài một giây. Ma trận có 3.673 standard nhận đúng, 223 standard bị báo thành target, 138 target bị bỏ sót và 500 target nhận đúng. Kết quả áp dụng cho cách chia theo người cố định và phiên bản tiền xử lý hiện tại, là cấu hình quan sát tốt nhất của dự án.
+Macro-F1 test cao nhất quan sát được là \textbf{0,8484}. EEG-Inception kết hợp tăng trọng số target chậm, thêm nhiệm vụ phụ và chọn ngưỡng trên validation. Mô hình nhận đúng 3.756 standard và 455 target, báo nhầm 140 standard thành target và bỏ sót 183 target. Trên cùng tám người, mạng gốc đạt 0,8440 ở ngưỡng mặc định và 0,8455 ở ngưỡng chọn trên validation.
 
 \subsection{Câu hỏi 2. Học sâu có tốt hơn học máy truyền thống khi phân loại từng lượt không?}
 

@@ -1,0 +1,35 @@
+\section{Huấn luyện theo thời gian phản ứng và điều chỉnh ngưỡng}
+\label{sec:rt_training}
+Trên validation, EEG-Inception gốc nhận đúng 49/51 target phản ứng nhanh và 81/95 target phản ứng chậm (Mục~\ref{sec:response_time}). Nhóm thử dùng thời gian phản ứng để hướng dẫn mạng lúc học. Khi dự đoán một lượt mới, mạng chỉ cần EEG. Hai mốc phân nhóm (khoảng 446 và 582 ms) lấy từ 30 người huấn luyện.
+
+\textbf{Cách huấn luyện.} Ở B, lỗi trên một target phản ứng chậm có trọng số tương đối 1,25 trước khi chuẩn hóa trọng số trung bình của các target về một. Gán trọng số theo mẫu là một cách điều chỉnh mục tiêu huấn luyện \citep{ren2018}. Nhóm tự chọn nhóm phản ứng chậm và hệ số 1,25 cho thí nghiệm này. Ở C, mạng dùng chung các đặc trưng EEG với một đầu ra phụ để dự đoán nhóm nhanh, vừa hoặc chậm cho các target có lần bấm nút hợp lệ. Lỗi của nhiệm vụ phụ có trọng số 0,1 theo nguyên lý học đa nhiệm \citep{caruana1997}. Tất cả các lượt đều đóng góp vào nhiệm vụ phân loại chính. B+C kết hợp hai thay đổi. Mỗi biến thể được huấn luyện từ đầu.
+
+\textbf{Cách chọn ngưỡng (A).} Sau huấn luyện, nhóm cố định từng checkpoint và chọn ngưỡng điểm target cho macro-F1 cao nhất khi gộp các lượt của bốn người validation \citep{lipton2014}. Ngưỡng đã chốt được áp dụng lên 4.534 lượt của tám người test. Việc chọn cấu hình B+C và ngưỡng cho cấu hình này đều dựa trên validation.
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Cấu hình & Mặc định & Ngưỡng đã chọn & Macro-F1 đã chỉnh \\
+\midrule
+Gốc & 84,40 & 0,765796 & 84,55 \\
+B & 84,01 & 0,723243 & 84,42 \\
+C & 84,41 & 0,733537 & 84,76 \\
+B+C & 82,90 & 0,761999 & 84,84 \\
+\bottomrule\end{tabular}
+\captionof{table}{Macro-F1 test (\%) trước và sau khi chọn ngưỡng trên validation. Hai cột điểm trên mỗi hàng dùng cùng trọng số mạng.}
+\end{center}
+
+Với mạng gốc, chỉnh ngưỡng nâng macro-F1 test từ 84,40\% lên 84,55\%. Khi cả hai mạng cùng được chọn ngưỡng theo một quy trình, B+C đạt 84,84\%, cao hơn mạng gốc 0,29 điểm phần trăm. B riêng thấp hơn mạng gốc đã chỉnh ngưỡng. C riêng chỉ thấp hơn B+C 0,08 điểm. Đây là chênh lệch quan sát trên một cách chia người.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\linewidth]{figures/rt_test_precision_recall.png}
+\caption{Precision và recall của lớp target trên test. Mỗi đường ứng với một mạng khi thay đổi ngưỡng. Hình tròn đánh dấu ngưỡng mặc định, hình thoi đánh dấu ngưỡng đã chọn trên validation. AP là average precision. Đường ngang đứt nét là tỷ lệ target (638/4.534).}\label{fig:rt_pr}
+\end{figure}
+
+Vì chỉ có 14,1\% số lượt là target, precision cho biết trong số lượt mạng báo là target có bao nhiêu lượt đúng \citep{saito2015}. AP đạt 0,8121 với mạng gốc và 0,8133 với B+C. Khi đổi ngưỡng của một mạng, điểm vận hành di chuyển trên cùng đường cong (Hình~\ref{fig:rt_pr}).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\linewidth]{figures/rt_test_confusion_pair.png}
+\caption{Ma trận nhầm lẫn trên test ở hai ngưỡng đã chốt trên validation. Mỗi ô ghi số lượt và phần trăm theo lớp thật. Hai hình dùng cùng các lượt EEG và cùng thang màu.}\label{fig:rt_cm}
+\end{figure}
+
+Ở ngưỡng đã chọn, B+C nhận đúng 455 target so với 438 của mạng gốc, đồng thời báo nhầm 140 standard thành target so với 121 (Hình~\ref{fig:rt_cm}). Tỷ lệ tìm được target tăng từ 68,7\% lên 71,3\%. Chênh lệch 17 target là số tăng ròng trên tất cả target. Để biết mức tăng tập trung ở nhóm chậm hay ở người nào, cần đối chiếu dự đoán của hai mạng theo nhóm phản ứng và theo từng người.

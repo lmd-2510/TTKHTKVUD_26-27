@@ -22,7 +22,7 @@ Hai ngôn ngữ là hai bản đối chiếu, không tự dịch khi một bản
 | `sections/en/` | Nội dung tiếng Anh, mỗi phần một file. |
 | `sections/vi/` | Nội dung tiếng Việt tương ứng, tên file giống bản Anh. |
 | `references.bib` | Danh mục nguồn để LaTeX tự đánh số tài liệu tham khảo. |
-| `figures/` | 12 hình dùng trong báo cáo, chung cho hai ngôn ngữ. |
+| `figures/` | Các hình dùng trong báo cáo, chung cho hai ngôn ngữ. |
 | `support/data_acquisition.pdf` | Báo cáo thu thập dữ liệu được dẫn trong tài liệu tham khảo. |
 | `build/` | File tạm của quá trình biên dịch; không cần sửa hoặc đưa lên Git. |
 
@@ -42,8 +42,9 @@ Các tên file cần thiết dùng tiếng Anh; phần hướng dẫn và ghi ch
 | `model_comparison.tex` | Bảng kết quả và confusion matrix. | Mô hình nào tốt nhất và số lỗi cụ thể là gì? |
 | `visualization.tex` | ERP tại Pz, đặc trưng ML, che từng khoảng thời gian. | Các hình minh họa điều gì và chưa cho biết điều gì? |
 | `response_time.tex` | Target recall theo thời gian bấm nút trên validation. | Các nhóm nhanh/vừa/chậm khác nhau ra sao? |
+| `xdawn.tex` | So sánh 8 và 16 thành phần trên hai CNN. | Khi nào nên giữ đầu vào từ điện cực? |
+| `rt_training.tex` | Huấn luyện theo thời gian phản ứng, chọn ngưỡng, đường precision–recall và ma trận nhầm lẫn. | B+C thay đổi số target tìm được như thế nào? |
 | `research_questions.tex` | Trả lời ba câu hỏi của đề. | Bằng chứng nào hỗ trợ từng câu trả lời? |
-| `future_directions.tex` | Hướng phát triển tiếp. | Sau này có thể kiểm tra thêm điều gì? |
 | `conclusion.tex` | Kết quả chính ngắn gọn. | Thông điệp cuối cùng của bài là gì? |
 | `contributions.tex` | Năm thành viên, MSV và 20% đóng góp mỗi người. | Phần việc mỗi người là gì? |
 

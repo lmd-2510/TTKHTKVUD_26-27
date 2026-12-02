@@ -1,0 +1,18 @@
+\section{Lọc không gian bằng xDAWN}
+\label{sec:xdawn}
+Đáp ứng sau kích thích có thể xuất hiện ở nhiều điện cực với biên độ khác nhau. xDAWN học cách cộng tín hiệu từ nhiều điện cực với trọng số khác nhau để làm rõ đáp ứng xuất hiện quanh mốc kích thích \citep{rivet2009}. Nhóm kiểm tra xem các tín hiệu kết hợp này có giúp CNN nhận diện target ở người mới hay không.
+
+Từ cùng 16 điện cực sau tiền xử lý, nhóm học bộ lọc xDAWN trên 30 người huấn luyện với cả sự kiện standard và target. Giữ bốn hoặc tám bộ lọc cho mỗi lớp tạo ra tám hoặc mười sáu chuỗi tín hiệu cho mỗi lượt. Nhóm cố định bộ lọc, chuẩn hóa các thành phần theo dữ liệu huấn luyện rồi huấn luyện mỗi CNN trong 100 epoch. Bốn người validation dùng để chọn checkpoint và ngưỡng dự đoán. Tất cả điểm trong bảng được tính trên cùng tám người test. Dòng dùng trực tiếp điện cực là kết quả gốc tại ngưỡng mặc định.
+
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Đầu vào & Compact CNN & EEG-Inception \\
+\midrule
+16 điện cực & 79,37 & 84,40 \\
+8 thành phần & 77,52 & 80,94 \\
+16 thành phần & 77,04 & 80,82 \\
+\bottomrule\end{tabular}
+\captionof{table}{Macro-F1 test (\%). Hai mạng được so sánh ở cùng số thành phần.}
+\end{center}
+
+Cả hai mạng đạt điểm cao hơn khi nhận trực tiếp tín hiệu điện cực. Với EEG-Inception, tám thành phần làm macro-F1 giảm 3,46 điểm phần trăm và mười sáu thành phần làm giảm 3,57 điểm (tính trước khi làm tròn). Khi dùng ngưỡng mặc định, hai cấu hình xDAWN cũng thấp hơn mô hình gốc tương ứng. Thí nghiệm so sánh hai cách kết hợp thông tin giữa các kênh: cố định trọng số từ xDAWN, hoặc cho CNN tự học từ tín hiệu điện cực. Có thể thử khởi tạo lớp lọc không gian bằng xDAWN rồi cho phép mạng điều chỉnh trọng số, sau đó kiểm tra trên nhiều cách chia người.

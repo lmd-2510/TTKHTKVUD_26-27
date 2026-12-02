@@ -1,0 +1,35 @@
+\section{Response-Time-Guided Training and Decision Thresholds}
+\label{sec:rt_training}
+Original EEG-Inception detected 49 of 51 fast targets and 81 of 95 slow targets on validation (Section~\ref{sec:response_time}). We tested whether response time could guide training while keeping EEG as the only input at inference. The fast and slow boundaries (about 446 and 582 ms) came from the 30 fitting participants.
+
+\textbf{Training.} In B, an error on a slow target received a relative loss weight of 1.25 before normalization of target weights to a mean of one. Sample weighting has been studied as a way of changing the training objective \citep{ren2018}. The slow group and multiplier were choices of this study. In C, EEG-Inception shared features with a second output that predicted fast, middle or slow response for targets with an eligible button press. The auxiliary loss entered with weight 0.1, following the shared-representation principle of multitask learning \citep{caruana1997}. All trials contributed to the main binary task. B+C used both changes. Each variant was trained from scratch.
+
+\textbf{Decision rule (A).} After training, we fixed each checkpoint and selected the target-score threshold maximizing pooled macro-F1 on four validation participants \citep{lipton2014}. The selected thresholds were applied to all 4,534 trials from eight test participants. Both the selection of B+C and its threshold used validation.
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Training & Default F1 & Selected threshold & Tuned F1 \\
+\midrule
+Original & 84.40 & 0.765796 & 84.55 \\
+B & 84.01 & 0.723243 & 84.42 \\
+C & 84.41 & 0.733537 & 84.76 \\
+B+C & 82.90 & 0.761999 & 84.84 \\
+\bottomrule\end{tabular}
+\captionof{table}{Test macro-F1 (\%) before and after validation threshold selection. Both scores on each row use the same checkpoint.}
+\end{center}
+
+Tuning the original model raised test macro-F1 from 84.40\% to 84.55\%. With the same selection procedure, B+C reached 84.84\%, a gain of 0.29 percentage points over the tuned original. B alone was slightly below the tuned original. C alone was within 0.08 points of B+C. These are descriptive differences on one participant split.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\linewidth]{figures/rt_test_precision_recall.png}
+\caption{Test precision and recall for the target class. Each line sweeps one checkpoint's target scores. Circles show the default threshold and diamonds the validation-selected threshold. AP is average precision. The dashed line marks the target prevalence (638/4,534).}\label{fig:rt_pr}
+\end{figure}
+
+With only 14.1\% targets, precision answers how often a target alert is correct \citep{saito2015}. Average precision was 0.8121 for the original and 0.8133 for B+C. Changing the threshold moves the operating point on the same curve (Figure~\ref{fig:rt_pr}).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\linewidth]{figures/rt_test_confusion_pair.png}
+\caption{Test confusion matrices at the two frozen validation thresholds. Each cell gives a count and the percentage of its true class. Both panels use identical trials and color scales.}\label{fig:rt_cm}
+\end{figure}
+
+At the selected thresholds, B+C detected 455 targets versus 438 for the original, at the cost of 140 versus 121 false target alerts (Figure~\ref{fig:rt_cm}). Target recall increased from 68.7\% to 71.3\%. The 17 additional detections are a net count across all targets. A paired analysis by response-time group and participant would show whether any gain concentrates among slow responses.

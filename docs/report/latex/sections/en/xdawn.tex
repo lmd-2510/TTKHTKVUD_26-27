@@ -1,0 +1,18 @@
+\section{Spatial Filtering with xDAWN}
+\label{sec:xdawn}
+An ERP can appear at several electrodes with different amplitudes. xDAWN learns weighted sums of electrode signals to enhance the response aligned with a stimulus \citep{rivet2009}. We asked whether feeding these spatial components to a CNN would improve target detection in new participants.
+
+Starting from the same 16 preprocessed electrodes, we fitted xDAWN on the 30 training participants using standard and target events. We kept four or eight filters per class, giving eight or sixteen component time series per trial. We froze the filters, standardized components using the fitting data and trained each CNN for 100 epochs. Four validation participants supplied the checkpoint and decision threshold. All scores refer to the same eight test participants. The direct-electrode reference uses the original default decision rule.
+
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Input & Compact CNN & EEG-Inception \\
+\midrule
+16 electrodes & 79.37 & 84.40 \\
+8 components & 77.52 & 80.94 \\
+16 components & 77.04 & 80.82 \\
+\bottomrule\end{tabular}
+\captionof{table}{Test macro-F1 (\%). Component counts are matched across architectures.}
+\end{center}
+
+Both networks scored higher with direct electrode input. For EEG-Inception, eight components reduced macro-F1 by 3.46 percentage points and sixteen by 3.57 points (computed before rounding). Both filter counts also scored below the references at the default threshold. The experiment compares a fixed spatial projection with letting each network learn spatial combinations from electrode signals. A useful follow-up would initialize a trainable spatial layer with xDAWN and evaluate whether adapting those weights during training helps across participant splits.

@@ -5,7 +5,7 @@
 
 \subsection{RQ1. What is the best single-trial classification result for frequent versus target stimuli?}
 
-The highest test macro-F1 among the implemented configurations was \textbf{0.8440}, obtained by EEG-Inception using 16 channels and a one-second single-trial input. Its confusion matrix contained 3,673 correctly classified standards, 223 false target predictions, 138 missed targets and 500 correctly classified targets. This result applies to the fixed participant-level split and current preprocessing version. It is the best observed configuration in this project.
+The highest observed test macro-F1 was \textbf{0.8484}, from EEG-Inception with response-time weighting, an auxiliary response-time task and a validation-selected threshold. It classified 3,756 standards and 455 targets correctly, with 140 false target alerts and 183 missed targets. On the same eight people, the original EEG-Inception scored 0.8440 at its default threshold and 0.8455 at its validation-selected threshold.
 
 \subsection{RQ2. Is deep learning better than standard machine learning for single-trial classification?}
 
